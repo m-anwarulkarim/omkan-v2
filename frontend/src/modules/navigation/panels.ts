@@ -718,9 +718,47 @@ export const riderLinks: NavItem[] = [
 ];
 
 export const customerLinks: NavItem[] = [
-  { href: "/account", title: "Overview", icon: UserRound },
-  { href: "/account/orders", title: "Orders", icon: ShoppingBag },
-  { href: "/account/wallet", title: "Wallet & Points", icon: Wallet },
-  { href: "/account/wishlist", title: "Wishlist", icon: Heart },
-  { href: "/account/tickets", title: "Support Tickets", icon: MessageSquare },
+  { href: "/account", title: "Dashboard", icon: LayoutDashboard },
+
+  { section: "ORDERS & PURCHASES", href: "/account/orders", title: "Purchase History", icon: ShoppingBag },
+  {
+    title: "Preorder",
+    icon: Tag,
+    children: [
+      { href: "/account/preorder", title: "Preorder List" },
+      { href: "/account/preorder/conversations", title: "Preorder Conversations" },
+    ],
+  },
+  { href: "/account/downloads", title: "Downloads", icon: FileText },
+  { href: "/account/refunds", title: "Refund Requests", icon: RefreshCcw },
+
+  { section: "SHOPPING", href: "/account/wishlist", title: "Wishlist", icon: Heart },
+  { href: "/compare", title: "Compare", icon: Boxes },
+  { href: "/account/followed-sellers", title: "Followed Sellers", icon: Store },
+  { href: "/account/classified", title: "Classified Products", icon: Package },
+  {
+    title: "Auction",
+    icon: Gavel,
+    children: [
+      { href: "/account/auctions/bids", title: "Bidded Products" },
+      { href: "/account/auctions/history", title: "Purchase History" },
+    ],
+  },
+  { href: "/account/conversations", title: "Conversations", icon: MessageSquare },
+
+  { section: "WALLET & REWARDS", href: "/account/wallet", title: "My Wallet", icon: Wallet },
+  { href: "/account/club-points", title: "Earning Points", icon: Sparkles },
+  {
+    title: "Affiliate",
+    icon: Percent,
+    children: [
+      { href: "/account/affiliate", title: "Affiliate System" },
+      { href: "/account/affiliate/payments", title: "Payment History" },
+      { href: "/account/affiliate/withdraws", title: "Withdraw request history" },
+    ],
+  },
+
+  { section: "SUPPORT & ACCOUNT", href: "/account/tickets", title: "Support Ticket", icon: MessageSquare },
+  { href: "/account/profile", title: "Manage Profile", icon: UserRound },
+  { href: "/account/delete", title: "Delete My Account", icon: ShieldCheck },
 ];
