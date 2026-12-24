@@ -50,6 +50,9 @@ export function StoreFooter() {
             <li><Link href="/categories" className="hover:underline">All Categories</Link></li>
             <li><Link href="/brands" className="hover:underline">All Brands</Link></li>
             <li><Link href="/products" className="hover:underline">All Products</Link></li>
+            <li><Link href="/best-selling" className="hover:underline">Best Selling</Link></li>
+            <li><Link href="/featured-products" className="hover:underline">Featured Products</Link></li>
+            <li><Link href="/inhouse" className="hover:underline">In-House Products</Link></li>
             <li><Link href="/flash-deals" className="hover:underline">Flash Deals</Link></li>
             <li><Link href="/todays-deal" className="hover:underline">Today&apos;s Deals</Link></li>
           </ul>
@@ -70,6 +73,8 @@ export function StoreFooter() {
             <li><Link href="/policies/terms" className="hover:underline">Terms & Conditions</Link></li>
             <li><Link href="/policies/privacy" className="hover:underline">Privacy Policy</Link></li>
             <li><Link href="/policies/return" className="hover:underline">Return Policy</Link></li>
+            <li><Link href="/track-order" className="hover:underline">Track Your Order</Link></li>
+            <li><Link href="/customer-packages" className="hover:underline">Customer Packages</Link></li>
             <li><Link href="/blogs" className="hover:underline">Blogs</Link></li>
             <li><Link href="/contact" className="hover:underline">Contact Us</Link></li>
           </ul>
