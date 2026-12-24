@@ -3,11 +3,18 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronRight, Globe, LogOut, Menu } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Eye,
+  LogOut,
+  Menu,
+  Search,
+  Store,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Separator } from "@/components/ui/separator";
 import { apiFetch } from "@/lib/api";
 import type { NavItem } from "@/modules/navigation/panels";
 
@@ -50,6 +57,7 @@ function NavBranch({
   const activeBranch = hasActiveDescendant(item, fullPath, pathname);
   const [open, setOpen] = useState(activeBranch);
   const Icon = item.icon;
+  const isTop = depth === 0;
 
   if (!itemMatches(item, filter)) return null;
 
@@ -60,23 +68,51 @@ function NavBranch({
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition ${
+          className={`group flex w-full items-center justify-between transition-all ${
+            isTop ? "rounded-2xl px-3.5 py-2.5 text-[14px] font-semibold" : "rounded-xl px-3 py-2 text-[13px] font-medium"
+          } ${
             activeBranch
-              ? "bg-slate-100 text-slate-900 dark:bg-slate-900 dark:text-white"
-              : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900"
+              ? "bg-indigo-50 text-[#5845eb] dark:bg-indigo-950/60 dark:text-indigo-300"
+              : "text-slate-800 hover:bg-slate-100/80 hover:text-black dark:text-slate-200 dark:hover:bg-slate-900 dark:hover:text-white"
           }`}
-          style={{ paddingLeft: `${10 + depth * 12}px` }}
+          style={{ paddingLeft: `${isTop ? 14 : 12 + depth * 12}px` }}
         >
-          <span className="flex items-center gap-2">
-            {Icon && <Icon size={14} />}
-            <span>{item.title}</span>
+          <span className="flex min-w-0 items-center gap-3">
+            {Icon ? (
+              <Icon
+                size={isTop ? 20 : 16}
+                className={`shrink-0 ${
+                  activeBranch
+                    ? "text-[#5845eb] dark:text-indigo-300"
+                    : "text-slate-700 group-hover:text-black dark:text-slate-300 dark:group-hover:text-white"
+                }`}
+              />
+            ) : (
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  activeBranch ? "bg-[#5845eb]" : "bg-slate-400"
+                }`}
+              />
+            )}
+            <span className="truncate">{item.title}</span>
           </span>
-          {isExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+          {isExpanded ? (
+            <ChevronDown size={15} className="shrink-0 opacity-70" />
+          ) : (
+            <ChevronRight size={15} className="shrink-0 opacity-70" />
+          )}
         </button>
         {isExpanded && (
-          <div className="mt-0.5 space-y-0.5">
+          <div className="mt-1 space-y-0.5">
             {item.children.map((child) => (
-              <NavBranch key={child.title + (child.href ?? "")} item={child} depth={depth + 1} fullPath={fullPath} pathname={pathname} filter={filter} />
+              <NavBranch
+                key={child.title + (child.href ?? "")}
+                item={child}
+                depth={depth + 1}
+                fullPath={fullPath}
+                pathname={pathname}
+                filter={filter}
+              />
             ))}
           </div>
         )}
@@ -87,15 +123,32 @@ function NavBranch({
   return (
     <Link
       href={item.href ?? "#"}
-      className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+      className={`group flex items-center gap-3 transition-all ${
+        isTop ? "rounded-2xl px-3.5 py-2.5 text-[14px] font-semibold" : "rounded-xl px-3 py-2 text-[13px] font-medium"
+      } ${
         activeHere
-          ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
-          : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900"
+          ? "bg-[#5845eb] text-white shadow-[0_10px_22px_-4px_rgba(88,69,235,0.38)]"
+          : "text-slate-800 hover:bg-slate-100/80 hover:text-black dark:text-slate-200 dark:hover:bg-slate-900 dark:hover:text-white"
       }`}
-      style={{ paddingLeft: `${10 + depth * 12}px` }}
+      style={{ paddingLeft: `${isTop ? 14 : 12 + depth * 12}px` }}
     >
-      {Icon ? <Icon size={14} /> : <span className="h-1.5 w-1.5 rounded-full bg-current opacity-50" />}
-      <span>{item.title}</span>
+      {Icon ? (
+        <Icon
+          size={isTop ? 20 : 16}
+          className={`shrink-0 ${
+            activeHere
+              ? "text-white"
+              : "text-slate-700 group-hover:text-black dark:text-slate-300 dark:group-hover:text-white"
+          }`}
+        />
+      ) : (
+        <span
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+            activeHere ? "bg-white" : "bg-slate-400 group-hover:bg-[#5845eb]"
+          }`}
+        />
+      )}
+      <span className="truncate">{item.title}</span>
     </Link>
   );
 }
@@ -118,47 +171,95 @@ function SidebarContent({
 
   return (
     <div className="flex h-full flex-col justify-between bg-white dark:bg-slate-950">
-      <div className="flex-1 overflow-y-auto p-3.5">
-        <Link href="/" className="flex items-center gap-2 px-1 text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-          <span>OMKAN</span>
-          <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-white">
-            {roleLabel}
-          </span>
+      {/* Brand Header (Kazi Call Center Style) */}
+      <div className="shrink-0 border-b border-slate-100 bg-white px-5 py-4 dark:border-slate-800 dark:bg-slate-950">
+        <Link href="/" className="group flex min-w-0 items-center gap-3">
+          <div className="h-10 w-10 shrink-0 rounded-2xl bg-gradient-to-tr from-[#5845eb] via-[#7c3aed] to-[#9333ea] p-[1.5px] shadow-md shadow-indigo-600/20 transition-transform group-hover:scale-105">
+            <div className="flex h-full w-full items-center justify-center rounded-[14px] bg-white dark:bg-slate-950">
+              <Store className="h-5 w-5 text-[#5845eb]" />
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <div className="flex items-center gap-1.5">
+              <span className="truncate text-lg font-black tracking-wide text-slate-900 dark:text-white">
+                OMKAN
+              </span>
+              <span className="shrink-0 rounded border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
+                {roleLabel}
+              </span>
+            </div>
+            <span className="truncate font-mono text-[11px] text-slate-400">
+              omkan.kaziai.tech
+            </span>
+          </div>
         </Link>
+
         {navItems.length > 5 && (
-          <Input
-            type="search"
-            placeholder="Search in menu..."
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            className="mt-3 h-8 text-xs"
-          />
+          <div className="group relative mt-3">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-[#5845eb]" />
+            <input
+              type="text"
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              placeholder="Search menu..."
+              className="w-full rounded-2xl border border-slate-200/90 bg-slate-50 py-2 pl-10 pr-8 text-xs text-slate-800 placeholder-slate-400 shadow-2xs transition-all hover:bg-slate-100/80 focus:border-[#5845eb] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+            />
+            {filter && (
+              <button
+                type="button"
+                onClick={() => setFilter("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-white"
+                aria-label="Clear search"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         )}
-        <Separator className="my-3" />
+      </div>
+
+      {/* Scrollable Menu List */}
+      <div className="flex-1 overflow-y-auto px-3 py-3">
         <nav className="space-y-1">
           {navItems.map((item) => (
             <div key={item.title + (item.href ?? "")}>
               {item.section && !normalized && (
-                <p className="mt-3 mb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="mb-1.5 mt-4 px-3.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">
                   {item.section}
                 </p>
               )}
-              <NavBranch item={item} depth={0} fullPath={fullPath} pathname={pathname} filter={normalized} />
+              <NavBranch
+                item={item}
+                depth={0}
+                fullPath={fullPath}
+                pathname={pathname}
+                filter={normalized}
+              />
             </div>
           ))}
         </nav>
       </div>
 
-      <div className="sticky bottom-0 border-t border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/" className="flex items-center gap-1.5">
-              <Globe size={14} /> Website
-            </Link>
-          </Button>
-          <Button variant="destructive" size="sm" onClick={onLogout} className="flex items-center gap-1.5">
-            <LogOut size={14} /> Logout
-          </Button>
+      {/* Sticky Footer: Website & Logout (Exact Kazi Call Center Pill Style) */}
+      <div className="sticky bottom-0 shrink-0 border-t border-slate-100 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
+        <div className="flex items-center gap-2">
+          <Link
+            href="/"
+            className="group inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-800 shadow-2xs transition-all hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+            title="Open Public Website"
+          >
+            <Eye className="h-4 w-4 text-slate-800 transition-transform group-hover:scale-105 dark:text-slate-100" />
+            <span>Website</span>
+          </Link>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="group inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-rose-100/60 bg-rose-50 px-3 py-2.5 text-xs font-bold text-rose-600 transition-all hover:bg-rose-100 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-400 dark:hover:bg-rose-950"
+            title="Logout"
+          >
+            <LogOut className="h-4 w-4 text-rose-600 transition-transform group-hover:scale-105 dark:text-rose-400" />
+            <span>Logout</span>
+          </button>
         </div>
       </div>
     </div>
@@ -178,17 +279,25 @@ function RoleSidebarInner({ roleLabel, title, eyebrow, navItems, children }: Rol
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-900/40">
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200 md:block dark:border-slate-800">
+    <div className="flex min-h-screen bg-[#f8fafc] dark:bg-slate-900/40">
+      <aside className="hidden w-72 shrink-0 border-r border-slate-100 bg-white md:block dark:border-slate-800 dark:bg-slate-950">
         <div className="sticky top-0 h-screen">
-          <SidebarContent roleLabel={roleLabel} navItems={navItems} fullPath={fullPath} pathname={pathname} onLogout={handleLogout} />
+          <SidebarContent
+            roleLabel={roleLabel}
+            navItems={navItems}
+            fullPath={fullPath}
+            pathname={pathname}
+            onLogout={handleLogout}
+          />
         </div>
       </aside>
 
-      <div className="flex flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur md:px-8 dark:border-slate-800 dark:bg-slate-950/95">
+      <div className="flex flex-1 flex-col min-w-0">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-3 backdrop-blur md:px-8 dark:border-slate-800 dark:bg-slate-950/95">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">{eyebrow}</p>
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#5845eb] dark:text-indigo-400">
+              {eyebrow}
+            </p>
             <h1 className="text-lg font-bold text-slate-900 dark:text-white">{title}</h1>
           </div>
           <Sheet>
@@ -197,8 +306,14 @@ function RoleSidebarInner({ roleLabel, title, eyebrow, navItems, children }: Rol
                 <Menu size={18} />
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-64 p-0">
-              <SidebarContent roleLabel={roleLabel} navItems={navItems} fullPath={fullPath} pathname={pathname} onLogout={handleLogout} />
+            <SheetContent side="left" className="w-72 p-0">
+              <SidebarContent
+                roleLabel={roleLabel}
+                navItems={navItems}
+                fullPath={fullPath}
+                pathname={pathname}
+                onLogout={handleLogout}
+              />
             </SheetContent>
           </Sheet>
         </header>
@@ -210,7 +325,9 @@ function RoleSidebarInner({ roleLabel, title, eyebrow, navItems, children }: Rol
 
 export function RoleSidebarShell(props: RoleSidebarShellProps) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-50 p-6 text-sm text-slate-500">Loading workspace...</div>}>
+    <Suspense
+      fallback={<div className="min-h-screen bg-[#f8fafc] p-6 text-sm text-slate-500">Loading workspace...</div>}
+    >
       <RoleSidebarInner {...props} />
     </Suspense>
   );
