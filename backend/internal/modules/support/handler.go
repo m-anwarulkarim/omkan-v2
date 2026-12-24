@@ -135,8 +135,8 @@ func (h Handler) Notifications(w http.ResponseWriter, req *http.Request) {
 		httpx.Error(w, 401, "unauthorized")
 		return
 	}
-	rows, err := h.DB.QueryContext(req.Context(), `SELECT id::text,title,body,is_read,created_at
-		FROM notifications.messages WHERE user_id=$1::uuid ORDER BY created_at DESC LIMIT 50`, user.ID)
+	rows, err := h.DB.QueryContext(req.Context(), `SELECT id::text,COALESCE(title,''),body,(read_at IS NOT NULL) AS is_read,created_at
+		FROM notifications.messages WHERE recipient_id=$1::uuid ORDER BY created_at DESC LIMIT 50`, user.ID)
 	if err != nil {
 		httpx.Error(w, 503, "notifications unavailable")
 		return
