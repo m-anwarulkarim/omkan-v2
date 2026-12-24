@@ -7,7 +7,9 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/identity"
 	"github.com/kaz2cu/omkan-v2/backend/internal/platform/httpx"
@@ -45,10 +47,11 @@ func (h Handler) ReservePreorder(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	var id string
+	opKey := "preorder:" + input.CampaignID + ":" + user.ID + ":" + strconv.FormatInt(time.Now().UnixNano(), 10)
 	err = h.DB.QueryRowContext(req.Context(), `INSERT INTO preorder.reservations
-		(campaign_id,customer_id,quantity,deposit_minor,currency,status)
-		VALUES($1::uuid,$2::uuid,$3,$4,$5,'reserved') RETURNING id::text`,
-		input.CampaignID, user.ID, input.Quantity, deposit*int64(input.Quantity), cur).Scan(&id)
+		(campaign_id,customer_id,quantity,operation_key,status)
+		VALUES($1::uuid,$2::uuid,$3,$4,'reserved') RETURNING id::text`,
+		input.CampaignID, user.ID, input.Quantity, opKey).Scan(&id)
 	if err != nil {
 		httpx.Error(w, 503, "preorder unavailable")
 		return

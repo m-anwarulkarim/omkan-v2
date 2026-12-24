@@ -42,8 +42,8 @@ func (h Handler) OpenPOSSession(w http.ResponseWriter, req *http.Request) {
 }
 
 func (h Handler) PublicPreorders(w http.ResponseWriter, req *http.Request) {
-	rows, err := h.DB.QueryContext(req.Context(), `SELECT id::text,product_id::text,deposit_minor,currency,release_at,status
-		FROM preorder.campaigns WHERE status='active' ORDER BY release_at ASC LIMIT 50`)
+	rows, err := h.DB.QueryContext(req.Context(), `SELECT id::text,product_id::text,deposit_minor,currency,ends_at,status
+		FROM preorder.campaigns WHERE status='active' ORDER BY ends_at ASC LIMIT 50`)
 	if err != nil {
 		httpx.Error(w, 503, "preorders unavailable")
 		return
