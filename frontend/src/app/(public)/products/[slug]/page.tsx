@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { apiFetch } from "@/lib/api";
+import { addToGuestCart } from "@/lib/guestCart";
 import { ProductCard, type ProductCardData } from "@/modules/storefront/components/ProductCard";
 
 interface Variant {
@@ -67,16 +68,29 @@ export default function ProductDetailPage() {
   const activeVariant = product?.variants?.find((v) => v.id === selectedVariant);
 
   async function addToCart() {
-    if (!selectedVariant) return;
+    if (!selectedVariant || !product) return;
     setStatusMsg(null);
+    const chosen = product.variants.find((v) => v.id === selectedVariant);
+    if (chosen) {
+      addToGuestCart({
+        variant_id: chosen.id,
+        product_id: product.id,
+        product_name: product.name,
+        slug: product.slug,
+        sku: chosen.sku,
+        price_minor: chosen.price_minor,
+        currency: chosen.currency,
+        quantity: qty,
+      });
+    }
     try {
       await apiFetch("/account/cart/items", {
         method: "PUT",
         body: JSON.stringify({ variant_id: selectedVariant, quantity: qty }),
       });
-      setStatusMsg("Added to cart.");
-    } catch (err) {
-      setStatusMsg(err instanceof Error ? err.message : "Could not add to cart (sign in required).");
+      setStatusMsg("Added to cart! Go to Cart or Checkout.");
+    } catch {
+      setStatusMsg("Added to cart! Proceed to Checkout to order.");
     }
   }
 

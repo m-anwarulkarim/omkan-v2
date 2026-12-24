@@ -71,8 +71,15 @@ func Router(deps Dependencies) http.Handler {
 		}
 		jsonResponse(w, http.StatusOK, map[string]any{"status": "ready"})
 	})
-	r.Get("/api/v1/public/config", func(w http.ResponseWriter, _ *http.Request) {
-		jsonResponse(w, http.StatusOK, map[string]any{"asset_base_url": deps.AssetBase})
+	r.Get("/api/v1/public/config", func(w http.ResponseWriter, req *http.Request) {
+		guestEnabled := true
+		if sqlDB, err := deps.DB.DB(); err == nil {
+			guestEnabled = checkout.GuestCheckoutEnabled(req.Context(), sqlDB)
+		}
+		jsonResponse(w, http.StatusOK, map[string]any{
+			"asset_base_url":         deps.AssetBase,
+			"guest_checkout_enabled": guestEnabled,
+		})
 	})
 	if deps.Identity != nil {
 		sqlDB, dbErr := deps.DB.DB()
@@ -159,6 +166,7 @@ func Router(deps Dependencies) http.Handler {
 			r.Get("/api/v1/shipping/pickup-points", shippingAPI.PublicPickupPoints)
 			r.Post("/api/v1/couriers/steadfast/webhook", courierAPI.SteadfastWebhook)
 			r.Get("/api/v1/search", extAPI.Search)
+			r.Post("/api/v1/checkout/guest-order", checkoutAPI.PlaceGuestOrder)
 			r.Get("/feeds/facebook-catalogue.csv", marketingAPI.FacebookCatalogueCSV)
 			r.Get("/feeds/google-merchant.xml", marketingAPI.GoogleMerchantXML)
 			r.Route("/api/v1/account", func(route chi.Router) {

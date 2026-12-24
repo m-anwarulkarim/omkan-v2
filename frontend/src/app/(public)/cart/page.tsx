@@ -4,26 +4,37 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { StoreFooter } from "@/components/layout/StoreFooter";
 import { StoreHeader } from "@/components/layout/StoreHeader";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
-
-interface CartItem {
-  variant_id: string;
-  product_name: string;
-  sku: string;
-  quantity: number;
-  price_minor: number;
-  currency: string;
-}
+import {
+  getGuestCart,
+  removeFromGuestCart,
+  updateGuestCartQty,
+  type GuestCartItem,
+} from "@/lib/guestCart";
 
 export default function CartPage() {
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [coupon, setCoupon] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
+  const [items, setItems] = useState<GuestCartItem[]>([]);
+  const [isAccountCart, setIsAccountCart] = useState(false);
 
   function loadCart() {
-    apiFetch<{ items: CartItem[] }>("/account/cart")
-      .then((res) => setItems(res.data.items ?? []))
-      .catch(() => setItems([]));
+    const guestItems = getGuestCart();
+    apiFetch<{ items: GuestCartItem[] }>("/account/cart")
+      .then((res) => {
+        const srv = res.data?.items ?? [];
+        if (srv.length > 0) {
+          setItems(srv);
+          setIsAccountCart(true);
+        } else {
+          setItems(guestItems);
+          setIsAccountCart(false);
+        }
+      })
+      .catch(() => {
+        setItems(guestItems);
+        setIsAccountCart(false);
+      });
   }
 
   useEffect(() => {
@@ -31,67 +42,78 @@ export default function CartPage() {
   }, []);
 
   async function removeItem(variantId: string) {
-    await apiFetch(`/account/cart/items/${variantId}`, { method: "DELETE" }).catch(() => {});
-    loadCart();
-  }
-
-  async function applyCoupon(e: React.FormEvent) {
-    e.preventDefault();
-    setMsg(null);
-    try {
-      const res = await apiFetch<{ code: string; discount_minor: number }>("/account/cart/coupon", {
-        method: "POST",
-        body: JSON.stringify({ code: coupon.trim() }),
-      });
-      setMsg(`Coupon ${res.data.code} applied (-${(res.data.discount_minor / 100).toFixed(2)})`);
-    } catch (err) {
-      setMsg(err instanceof Error ? err.message : "Coupon failed");
+    if (isAccountCart) {
+      await apiFetch(`/account/cart/items/${variantId}`, { method: "DELETE" }).catch(() => {});
+      loadCart();
+    } else {
+      setItems(removeFromGuestCart(variantId));
     }
   }
+
+  function changeQty(variantId: string, nextQty: number) {
+    if (!isAccountCart) {
+      setItems(updateGuestCartQty(variantId, nextQty));
+    }
+  }
+
+  const subtotal = items.reduce((sum, it) => sum + it.price_minor * it.quantity, 0);
+  const currency = items[0]?.currency ?? "BDT";
 
   return (
     <>
       <StoreHeader />
-      <main className="mx-auto min-h-[70vh] max-w-4xl px-4 py-8">
-        <h1 className="text-2xl font-bold">Shopping Cart</h1>
+      <main className="mx-auto min-h-[70vh] max-w-4xl space-y-6 px-4 py-8">
+        <h1 className="text-2xl font-bold tracking-tight">Shopping Cart</h1>
+
         {items.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-500">Your cart is empty.</p>
+          <Card>
+            <CardContent className="space-y-4 py-12 text-center">
+              <p className="text-sm text-muted-foreground">Your cart is empty.</p>
+              <Button asChild><Link href="/products">Browse Products</Link></Button>
+            </CardContent>
+          </Card>
         ) : (
-          <div className="mt-6 space-y-4">
+          <div className="space-y-4">
             {items.map((it) => (
-              <div key={it.variant_id} className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
-                <div>
-                  <p className="font-semibold">{it.product_name}</p>
-                  <p className="text-xs text-slate-500">SKU: {it.sku} · Qty: {it.quantity}</p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className="font-semibold">{((it.price_minor * it.quantity) / 100).toFixed(2)} {it.currency}</span>
-                  <button type="button" onClick={() => removeItem(it.variant_id)} className="text-xs text-rose-600 hover:underline">
-                    Remove
-                  </button>
-                </div>
-              </div>
+              <Card key={it.variant_id}>
+                <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4">
+                  <div>
+                    <p className="font-semibold">{it.product_name}</p>
+                    <p className="text-xs text-muted-foreground">SKU: {it.sku}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    {!isAccountCart && (
+                      <div className="flex items-center rounded-md border">
+                        <Button type="button" size="sm" variant="ghost" onClick={() => changeQty(it.variant_id, it.quantity - 1)}>-</Button>
+                        <span className="px-2 text-xs font-semibold">{it.quantity}</span>
+                        <Button type="button" size="sm" variant="ghost" onClick={() => changeQty(it.variant_id, it.quantity + 1)}>+</Button>
+                      </div>
+                    )}
+                    <span className="w-28 text-right font-semibold">
+                      {((it.price_minor * it.quantity) / 100).toFixed(2)} {it.currency}
+                    </span>
+                    <Button type="button" size="sm" variant="ghost" className="text-rose-600" onClick={() => removeItem(it.variant_id)}>
+                      Remove
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
             ))}
 
-            <form onSubmit={applyCoupon} className="flex gap-2">
-              <input
-                type="text"
-                placeholder="Coupon code"
-                value={coupon}
-                onChange={(e) => setCoupon(e.target.value)}
-                className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-              />
-              <button type="submit" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white dark:bg-slate-100 dark:text-slate-900">
-                Apply Coupon
-              </button>
-            </form>
-            {msg && <p className="text-xs font-medium text-emerald-600">{msg}</p>}
-
-            <div className="flex justify-end">
-              <Link href="/checkout" className="rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
-                Proceed to Checkout →
-              </Link>
-            </div>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <CardTitle className="text-base">Subtotal</CardTitle>
+                <span className="text-xl font-bold text-emerald-600">
+                  {(subtotal / 100).toFixed(2)} {currency}
+                </span>
+              </CardHeader>
+              <CardContent className="flex justify-end gap-2">
+                <Button variant="outline" asChild><Link href="/products">Continue Shopping</Link></Button>
+                <Button className="bg-emerald-600 hover:bg-emerald-700" asChild>
+                  <Link href="/checkout">Proceed to Checkout →</Link>
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         )}
       </main>
