@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { apiFetch } from "@/lib/api";
 
 export interface PriceAdjustment {
@@ -81,61 +85,64 @@ export function OrderPriceAdjustPanel({ orderId, role, currency, adjustments, on
   }
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950">
-      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">Order Price Adjustments ({currency})</h3>
-      {(role === "seller" || role === "admin") && (
-        <form onSubmit={submitAdjustment} className="mt-3 grid gap-2 sm:grid-cols-3">
-          <input
-            type="number"
-            step="0.01"
-            placeholder="± Amount (e.g. -50 or 20)"
-            value={deltaMajor}
-            onChange={(e) => setDeltaMajor(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
-          <input
-            type="text"
-            placeholder="Reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-slate-100 dark:text-slate-900"
-          >
-            {busy ? "Saving..." : "Apply Adjustment"}
-          </button>
-        </form>
-      )}
-      {error && <p className="mt-2 text-xs text-rose-600">{error}</p>}
-      <div className="mt-3 space-y-2">
-        {adjustments.length === 0 ? (
-          <p className="text-xs text-slate-500">No price adjustments recorded.</p>
-        ) : (
-          adjustments.map((adj) => (
-            <div key={adj.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 p-2.5 text-xs dark:border-slate-800">
-              <div>
-                <span className="font-semibold">{adj.delta_minor > 0 ? `+${(adj.delta_minor / 100).toFixed(2)}` : (adj.delta_minor / 100).toFixed(2)} {currency}</span>
-                <span className="ml-2 text-slate-500">({adj.adjusted_by_role}) — {adj.reason}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="rounded bg-slate-100 px-2 py-0.5 font-medium dark:bg-slate-800">{adj.status}</span>
-                {role === "customer" && adj.status === "pending_approval" && (
-                  <>
-                    <button type="button" onClick={() => respond(adj.id, "approve")} className="rounded bg-emerald-600 px-2 py-0.5 text-white">Approve</button>
-                    <button type="button" onClick={() => respond(adj.id, "reject")} className="rounded bg-rose-600 px-2 py-0.5 text-white">Reject</button>
-                  </>
-                )}
-                {role === "admin" && adj.status === "applied" && (
-                  <button type="button" onClick={() => revert(adj.id)} className="rounded border border-slate-300 px-2 py-0.5 dark:border-slate-700">Revert</button>
-                )}
-              </div>
-            </div>
-          ))
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="text-sm">Order Price Adjustments ({currency})</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {(role === "seller" || role === "admin") && (
+          <form onSubmit={submitAdjustment} className="grid gap-2 sm:grid-cols-3">
+            <Input
+              type="number"
+              step="0.01"
+              placeholder="± Amount (e.g. -50 or 20)"
+              value={deltaMajor}
+              onChange={(e) => setDeltaMajor(e.target.value)}
+            />
+            <Input type="text" placeholder="Reason" value={reason} onChange={(e) => setReason(e.target.value)} />
+            <Button type="submit" disabled={busy}>
+              {busy ? "Saving..." : "Apply Adjustment"}
+            </Button>
+          </form>
         )}
-      </div>
-    </section>
+        {error && <p className="text-xs text-rose-600">{error}</p>}
+        <div className="space-y-2">
+          {adjustments.length === 0 ? (
+            <p className="text-xs text-slate-500">No price adjustments recorded.</p>
+          ) : (
+            adjustments.map((adj) => (
+              <div key={adj.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-2.5 text-xs">
+                <div>
+                  <span className="font-semibold">
+                    {adj.delta_minor > 0 ? `+${(adj.delta_minor / 100).toFixed(2)}` : (adj.delta_minor / 100).toFixed(2)} {currency}
+                  </span>
+                  <span className="ml-2 text-slate-500">
+                    ({adj.adjusted_by_role}) — {adj.reason}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant="secondary">{adj.status}</Badge>
+                  {role === "customer" && adj.status === "pending_approval" && (
+                    <>
+                      <Button size="sm" variant="default" onClick={() => respond(adj.id, "approve")}>
+                        Approve
+                      </Button>
+                      <Button size="sm" variant="destructive" onClick={() => respond(adj.id, "reject")}>
+                        Reject
+                      </Button>
+                    </>
+                  )}
+                  {role === "admin" && adj.status === "applied" && (
+                    <Button size="sm" variant="outline" onClick={() => revert(adj.id)}>
+                      Revert
+                    </Button>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

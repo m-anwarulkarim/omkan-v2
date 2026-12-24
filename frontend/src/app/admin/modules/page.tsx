@@ -1,8 +1,65 @@
-import { PanelShell } from "@/components/panel-shell";
-import { Card } from "@/components/ui/card";
+"use client";
 
-const modules = ["Catalog & products", "Orders & checkout", "Customers & identity", "Sellers", "Riders & delivery", "Couriers", "Payments & finance", "Promotions", "Content & design", "Reports"];
-export default function ModulesPage() {
-  return <PanelShell eyebrow="ADMIN / MODULES" title="Business modules"><p className="intro">The live feature inventory is documented. Modules will be implemented and verified one by one, with routes and permissions for each role.</p>
-    <div className="module-grid">{modules.map((module, index) => <Card className="module-card" key={module}><span>{String(index + 1).padStart(2,"0")}</span><h2>{module}</h2><p>Implementation pending</p></Card>)}</div></PanelShell>;
+import { useEffect, useState } from "react";
+import { RoleSidebarShell } from "@/components/layout/RoleSidebarShell";
+import { Card, CardContent } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
+import { apiFetch } from "@/lib/api";
+import { adminLinks } from "@/modules/navigation/panels";
+
+const defaultModules = [
+  "modules.affiliate.enabled",
+  "modules.auction.enabled",
+  "modules.club_point.enabled",
+  "modules.offline_payment.enabled",
+  "modules.otp.enabled",
+  "modules.pos.enabled",
+  "modules.refund.enabled",
+  "modules.seller_subscription.enabled",
+  "modules.wholesale.enabled",
+  "modules.delivery_boy.enabled",
+  "modules.preorder.enabled",
+  "modules.ai.enabled",
+  "modules.kazi_sourcing.enabled",
+];
+
+export default function AdminModulesPage() {
+  const [toggles, setToggles] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    apiFetch<Record<string, boolean>>("/admin/modules")
+      .then((r) => setToggles(r.data ?? {}))
+      .catch(() => {});
+  }, []);
+
+  async function handleToggle(key: string, nextVal: boolean) {
+    setToggles((prev) => ({ ...prev, [key]: nextVal }));
+    await apiFetch(`/admin/modules/${encodeURIComponent(key)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ enabled: nextVal }),
+    }).catch(() => {});
+  }
+
+  const keys = Array.from(new Set([...defaultModules, ...Object.keys(toggles)])).sort();
+
+  return (
+    <RoleSidebarShell roleLabel="Admin" title="Module Feature Toggles" eyebrow="Platform Control" navItems={adminLinks}>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {keys.map((key) => {
+          const checked = toggles[key] ?? true;
+          return (
+            <Card key={key}>
+              <CardContent className="flex items-center justify-between p-4">
+                <div>
+                  <p className="text-sm font-semibold">{key.replace("modules.", "").replace(".enabled", "")}</p>
+                  <p className="text-xs text-slate-500">{key}</p>
+                </div>
+                <Switch checked={checked} onCheckedChange={(val) => handleToggle(key, val)} />
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </RoleSidebarShell>
+  );
 }
