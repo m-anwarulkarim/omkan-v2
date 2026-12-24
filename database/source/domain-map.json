@@ -1,0 +1,1126 @@
+{
+  "sourceTableCount": 160,
+  "sourceColumnCount": 1513,
+  "records": [
+    {
+      "sourceTable": "addons",
+      "sourceColumns": 9,
+      "domain": "admin",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "addresses",
+      "sourceColumns": 15,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "affiliate_configs",
+      "sourceColumns": 5,
+      "domain": "affiliate",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "affiliate_logs",
+      "sourceColumns": 11,
+      "domain": "affiliate",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "affiliate_options",
+      "sourceColumns": 7,
+      "domain": "affiliate",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "affiliate_payments",
+      "sourceColumns": 7,
+      "domain": "affiliate",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "affiliate_stats",
+      "sourceColumns": 8,
+      "domain": "affiliate",
+      "handling": "derive_or_archive",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "affiliate_users",
+      "sourceColumns": 9,
+      "domain": "affiliate",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "affiliate_withdraw_requests",
+      "sourceColumns": 6,
+      "domain": "affiliate",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "ai_prompts",
+      "sourceColumns": 5,
+      "domain": "ai",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "ai_usage_logs",
+      "sourceColumns": 8,
+      "domain": "ai",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "app_translations",
+      "sourceColumns": 6,
+      "domain": "geo",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "area_translations",
+      "sourceColumns": 6,
+      "domain": "geo",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "areas",
+      "sourceColumns": 8,
+      "domain": "geo",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "attribute_category",
+      "sourceColumns": 5,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "attribute_translations",
+      "sourceColumns": 6,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "attribute_values",
+      "sourceColumns": 6,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "attributes",
+      "sourceColumns": 4,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "auction_product_bids",
+      "sourceColumns": 6,
+      "domain": "auction",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "blog_categories",
+      "sourceColumns": 6,
+      "domain": "content",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "blogs",
+      "sourceColumns": 18,
+      "domain": "content",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "brand_translations",
+      "sourceColumns": 6,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "brands",
+      "sourceColumns": 10,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "business_settings",
+      "sourceColumns": 6,
+      "domain": "admin",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "carrier_range_prices",
+      "sourceColumns": 7,
+      "domain": "shipping",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "carrier_ranges",
+      "sourceColumns": 7,
+      "domain": "shipping",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "carriers",
+      "sourceColumns": 8,
+      "domain": "shipping",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "carts",
+      "sourceColumns": 22,
+      "domain": "commerce",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "categories",
+      "sourceColumns": 23,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "category_translations",
+      "sourceColumns": 6,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "cities",
+      "sourceColumns": 9,
+      "domain": "geo",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "city_translations",
+      "sourceColumns": 6,
+      "domain": "geo",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "club_point_details",
+      "sourceColumns": 9,
+      "domain": "loyalty",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "club_points",
+      "sourceColumns": 7,
+      "domain": "loyalty",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "colors",
+      "sourceColumns": 5,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "combined_orders",
+      "sourceColumns": 6,
+      "domain": "commerce",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "commission_histories",
+      "sourceColumns": 8,
+      "domain": "sellers",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "contacts",
+      "sourceColumns": 9,
+      "domain": "support",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "conversations",
+      "sourceColumns": 8,
+      "domain": "support",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "countries",
+      "sourceColumns": 8,
+      "domain": "geo",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "coupon_usages",
+      "sourceColumns": 5,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "coupons",
+      "sourceColumns": 12,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "courier_integrations",
+      "sourceColumns": 6,
+      "domain": "couriers",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "courier_shipments",
+      "sourceColumns": 12,
+      "domain": "couriers",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "currencies",
+      "sourceColumns": 8,
+      "domain": "geo",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "custom_alerts",
+      "sourceColumns": 11,
+      "domain": "archive",
+      "handling": "archive",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "custom_label_translations",
+      "sourceColumns": 6,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "custom_labels",
+      "sourceColumns": 9,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "custom_sale_alerts",
+      "sourceColumns": 4,
+      "domain": "archive",
+      "handling": "archive",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "customer_package_payments",
+      "sourceColumns": 11,
+      "domain": "classified",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "customer_package_translations",
+      "sourceColumns": 6,
+      "domain": "classified",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "customer_packages",
+      "sourceColumns": 7,
+      "domain": "classified",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "customer_product_translations",
+      "sourceColumns": 8,
+      "domain": "classified",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "customer_products",
+      "sourceColumns": 27,
+      "domain": "classified",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "delivery_boy_collections",
+      "sourceColumns": 5,
+      "domain": "riders",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "delivery_boy_payments",
+      "sourceColumns": 5,
+      "domain": "riders",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "delivery_boys",
+      "sourceColumns": 8,
+      "domain": "riders",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "delivery_histories",
+      "sourceColumns": 9,
+      "domain": "riders",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "dynamic_popups",
+      "sourceColumns": 12,
+      "domain": "archive",
+      "handling": "archive",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "element_styles",
+      "sourceColumns": 6,
+      "domain": "content",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "element_translations",
+      "sourceColumns": 6,
+      "domain": "content",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "element_types",
+      "sourceColumns": 6,
+      "domain": "content",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "elements",
+      "sourceColumns": 4,
+      "domain": "content",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "email_templates",
+      "sourceColumns": 12,
+      "domain": "notifications",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "external_sourcing_orders",
+      "sourceColumns": 25,
+      "domain": "sourcing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "firebase_notifications",
+      "sourceColumns": 9,
+      "domain": "notifications",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "flash_deal_products",
+      "sourceColumns": 7,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "flash_deal_translations",
+      "sourceColumns": 6,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "flash_deals",
+      "sourceColumns": 12,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "follow_sellers",
+      "sourceColumns": 2,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "frequently_bought_products",
+      "sourceColumns": 3,
+      "domain": "catalog",
+      "handling": "derive_or_archive",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "guest_otp_verifications",
+      "sourceColumns": 7,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "home_categories",
+      "sourceColumns": 6,
+      "domain": "content",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "languages",
+      "sourceColumns": 8,
+      "domain": "geo",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "last_viewed_products",
+      "sourceColumns": 5,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "manual_payment_methods",
+      "sourceColumns": 8,
+      "domain": "payments",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "measurement_points",
+      "sourceColumns": 4,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "messages",
+      "sourceColumns": 6,
+      "domain": "support",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "migrations",
+      "sourceColumns": 3,
+      "domain": "admin",
+      "handling": "archive",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "model_has_permissions",
+      "sourceColumns": 3,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "model_has_roles",
+      "sourceColumns": 3,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "note_translations",
+      "sourceColumns": 6,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "notes",
+      "sourceColumns": 7,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "notification_type_translations",
+      "sourceColumns": 7,
+      "domain": "notifications",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "notification_types",
+      "sourceColumns": 10,
+      "domain": "notifications",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "notifications",
+      "sourceColumns": 9,
+      "domain": "notifications",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "offline_payout_methods",
+      "sourceColumns": 6,
+      "domain": "sellers",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "order_details",
+      "sourceColumns": 23,
+      "domain": "commerce",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "orders",
+      "sourceColumns": 64,
+      "domain": "commerce",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "otp_configurations",
+      "sourceColumns": 5,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "page_translations",
+      "sourceColumns": 7,
+      "domain": "content",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "pages",
+      "sourceColumns": 11,
+      "domain": "content",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "password_resets",
+      "sourceColumns": 3,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "payku_payments",
+      "sourceColumns": 15,
+      "domain": "payments",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "payku_transactions",
+      "sourceColumns": 10,
+      "domain": "payments",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "payment_informations",
+      "sourceColumns": 12,
+      "domain": "payments",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "payment_methods",
+      "sourceColumns": 6,
+      "domain": "payments",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "payments",
+      "sourceColumns": 8,
+      "domain": "payments",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "permissions",
+      "sourceColumns": 6,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "personal_access_tokens",
+      "sourceColumns": 10,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "pickup_addresses",
+      "sourceColumns": 8,
+      "domain": "shipping",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "pickup_point_translations",
+      "sourceColumns": 7,
+      "domain": "shipping",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "pickup_points",
+      "sourceColumns": 9,
+      "domain": "shipping",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "product_categories",
+      "sourceColumns": 2,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "product_queries",
+      "sourceColumns": 8,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "product_stocks",
+      "sourceColumns": 9,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "product_taxes",
+      "sourceColumns": 7,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "product_translations",
+      "sourceColumns": 8,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "products",
+      "sourceColumns": 87,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "proxypay_payments",
+      "sourceColumns": 9,
+      "domain": "payments",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "refund_reason_translations",
+      "sourceColumns": 6,
+      "domain": "refunds",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "refund_reasons",
+      "sourceColumns": 6,
+      "domain": "refunds",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "refund_requests",
+      "sourceColumns": 31,
+      "domain": "refunds",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "registration_verification_codes",
+      "sourceColumns": 7,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "reviews",
+      "sourceColumns": 14,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "role_has_permissions",
+      "sourceColumns": 2,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "role_translations",
+      "sourceColumns": 6,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "roles",
+      "sourceColumns": 5,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "searches",
+      "sourceColumns": 5,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_admin_conversations",
+      "sourceColumns": 5,
+      "domain": "support",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_admin_messages",
+      "sourceColumns": 7,
+      "domain": "support",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_admin_notice_sellers",
+      "sourceColumns": 6,
+      "domain": "support",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_admin_notices",
+      "sourceColumns": 9,
+      "domain": "support",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_admin_promotion_participate_products",
+      "sourceColumns": 10,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_admin_promotion_participates",
+      "sourceColumns": 6,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_admin_promotion_sellers",
+      "sourceColumns": 7,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_admin_promotions",
+      "sourceColumns": 7,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_admin_requests",
+      "sourceColumns": 14,
+      "domain": "support",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_categories",
+      "sourceColumns": 8,
+      "domain": "sellers",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_package_payments",
+      "sourceColumns": 11,
+      "domain": "sellers",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_package_translations",
+      "sourceColumns": 6,
+      "domain": "sellers",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_packages",
+      "sourceColumns": 9,
+      "domain": "sellers",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "seller_withdraw_requests",
+      "sourceColumns": 8,
+      "domain": "sellers",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "sellers",
+      "sourceColumns": 16,
+      "domain": "sellers",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "shipping_box_sizes",
+      "sourceColumns": 8,
+      "domain": "shipping",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "shipping_systems",
+      "sourceColumns": 6,
+      "domain": "shipping",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "shops",
+      "sourceColumns": 58,
+      "domain": "sellers",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "size_chart_details",
+      "sourceColumns": 8,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "size_charts",
+      "sourceColumns": 15,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "sms_templates",
+      "sourceColumns": 7,
+      "domain": "notifications",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "staff",
+      "sourceColumns": 5,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "states",
+      "sourceColumns": 7,
+      "domain": "geo",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "subscribers",
+      "sourceColumns": 4,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "taxes",
+      "sourceColumns": 5,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "ticket_replies",
+      "sourceColumns": 7,
+      "domain": "support",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "tickets",
+      "sourceColumns": 11,
+      "domain": "support",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "top_banner_translations",
+      "sourceColumns": 6,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "top_banners",
+      "sourceColumns": 6,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "transactions",
+      "sourceColumns": 10,
+      "domain": "loyalty",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "translations",
+      "sourceColumns": 6,
+      "domain": "geo",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "units",
+      "sourceColumns": 4,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "uploads",
+      "sourceColumns": 11,
+      "domain": "media",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "user_coupons",
+      "sourceColumns": 8,
+      "domain": "marketing",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "users",
+      "sourceColumns": 39,
+      "domain": "identity",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "wallets",
+      "sourceColumns": 11,
+      "domain": "loyalty",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "warranties",
+      "sourceColumns": 5,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "warranty_translations",
+      "sourceColumns": 6,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "wholesale_prices",
+      "sourceColumns": 7,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "wishlists",
+      "sourceColumns": 5,
+      "domain": "catalog",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    },
+    {
+      "sourceTable": "zones",
+      "sourceColumns": 5,
+      "domain": "geo",
+      "handling": "transform",
+      "fieldMapping": "pending_live_data_reconciliation"
+    }
+  ]
+}
