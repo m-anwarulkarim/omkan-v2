@@ -29,6 +29,7 @@ import (
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/sellers"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/shipping"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/support"
+	"github.com/kaz2cu/omkan-v2/backend/internal/platform/cache"
 	mailtransport "github.com/kaz2cu/omkan-v2/backend/internal/platform/mail"
 	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"
@@ -50,7 +51,7 @@ type Dependencies struct {
 
 func Router(deps Dependencies) http.Handler {
 	r := chi.NewRouter()
-	r.Use(middleware.RequestID, middleware.Recoverer, middleware.Timeout(15*time.Second))
+	r.Use(middleware.RequestID, middleware.Recoverer, middleware.Compress(5), middleware.Timeout(15*time.Second))
 	r.Get("/api/v1/health/live", func(w http.ResponseWriter, _ *http.Request) {
 		jsonResponse(w, http.StatusOK, map[string]any{"status": "ok"})
 	})
@@ -97,9 +98,12 @@ func Router(deps Dependencies) http.Handler {
 			compatAPI := compat_v2.Handler{DB: sqlDB, SystemKey: deps.OTPSecret}
 			r.Route("/api/v2", func(route chi.Router) {
 				route.Use(compatAPI.EnsureSystemKey)
-				route.Get("/business-settings", compatAPI.BusinessSettings)
-				route.Get("/categories", compatAPI.Categories)
-				route.Get("/products", compatAPI.Products)
+				route.Get("/business-settings", cache.CachedJSON(deps.Cache, "v2:settings", 60*time.Second, compatAPI.BusinessSettings))
+				route.Get("/categories", cache.CachedJSON(deps.Cache, "v2:categories", 60*time.Second, compatAPI.Categories))
+				route.Get("/products", cache.CachedJSON(deps.Cache, "v2:products", 30*time.Second, compatAPI.Products))
+				route.With(identity.RequireRoles(deps.Identity)).Get("/carts", compatAPI.CartSummary)
+				route.With(identity.RequireRoles(deps.Identity)).Get("/orders", compatAPI.CustomerOrders)
+				route.With(identity.RequireRoles(deps.Identity, "rider")).Get("/delivery-boy/assigned-deliveries", compatAPI.DeliveryBoyAssigned)
 			})
 			accountAPI := accounts.Handler{DB: sqlDB}
 			r.Route("/api/v1/me", func(route chi.Router) {
@@ -124,8 +128,8 @@ func Router(deps Dependencies) http.Handler {
 				route.Get("/cities/{cityID}/areas", geoAPI.Areas)
 			})
 			r.Route("/api/v1/catalog", func(route chi.Router) {
-				route.Get("/categories", catalogAPI.Categories)
-				route.Get("/brands", catalogAPI.Brands)
+				route.Get("/categories", cache.CachedJSON(deps.Cache, "catalog:categories", 60*time.Second, catalogAPI.Categories))
+				route.Get("/brands", cache.CachedJSON(deps.Cache, "catalog:brands", 60*time.Second, catalogAPI.Brands))
 				route.Get("/products", catalogAPI.Products)
 				route.Get("/products/{slug}", catalogAPI.Product)
 				route.Get("/products/{id}/reviews", catalogAPI.ProductReviews)
@@ -147,13 +151,16 @@ func Router(deps Dependencies) http.Handler {
 			supportAPI := support.Handler{DB: sqlDB}
 			courierAPI := couriers.Handler{DB: sqlDB, Steadfast: couriers.NewSteadfastClient(deps.SteadfastAPIKey, deps.SteadfastSecretKey)}
 			r.With(identity.RequireRoles(deps.Identity)).Post("/api/v1/media/assets", mediaAPI.RegisterAsset)
-			r.Get("/api/v1/marketing/storefront", marketingAPI.Storefront)
+			r.Get("/api/v1/marketing/storefront", cache.CachedJSON(deps.Cache, "marketing:storefront", 30*time.Second, marketingAPI.Storefront))
 			r.Post("/api/v1/marketing/newsletter", marketingAPI.SubscribeNewsletter)
-			r.Get("/api/v1/payments/methods", paymentAPI.PublicMethods)
+			r.Get("/api/v1/payments/methods", cache.CachedJSON(deps.Cache, "payments:methods", 60*time.Second, paymentAPI.PublicMethods))
 			r.Post("/api/v1/payments/webhooks/{provider}", paymentAPI.Webhook)
 			r.Get("/api/v1/refunds/reasons", refundAPI.Reasons)
 			r.Get("/api/v1/shipping/pickup-points", shippingAPI.PublicPickupPoints)
 			r.Post("/api/v1/couriers/steadfast/webhook", courierAPI.SteadfastWebhook)
+			r.Get("/api/v1/search", extAPI.Search)
+			r.Get("/feeds/facebook-catalogue.csv", marketingAPI.FacebookCatalogueCSV)
+			r.Get("/feeds/google-merchant.xml", marketingAPI.GoogleMerchantXML)
 			r.Route("/api/v1/account", func(route chi.Router) {
 				route.Use(identity.RequireRoles(deps.Identity, "customer"))
 				route.Get("/addresses", addressAPI.List)
@@ -191,7 +198,9 @@ func Router(deps Dependencies) http.Handler {
 				route.Post("/tickets/{id}/replies", supportAPI.ReplyTicket)
 				route.Get("/notifications", supportAPI.Notifications)
 				route.Get("/affiliate", extAPI.AffiliateOverview)
+				route.Post("/affiliate/withdraw", extAPI.AffiliateWithdraw)
 				route.Post("/auctions/{id}/bid", extAPI.PlaceAuctionBid)
+				route.Post("/preorders", extAPI.ReservePreorder)
 				route.Post("/sourcing/orders", extAPI.CreateSourcingOrder)
 				route.Post("/reviews", catalogAPI.CreateReview)
 				route.Post("/queries", catalogAPI.CreateQuery)
@@ -240,6 +249,7 @@ func Router(deps Dependencies) http.Handler {
 				route.Post("/jobs/{id}/deliver", riderAPI.Deliver)
 				route.Post("/jobs/{id}/cancel-request", riderAPI.RequestCancel)
 				route.Get("/finance", riderAPI.Finance)
+				route.Post("/payouts", riderAPI.RequestPayout)
 			})
 			adminOverview := admin.OverviewHandler{DB: sqlDB, Location: deps.StoreTimezone}
 			moderation := admin.ModerationHandler{DB: sqlDB}
@@ -279,6 +289,10 @@ func Router(deps Dependencies) http.Handler {
 				route.With(identity.RequirePermission(sqlDB, "admin.riders.review")).Get("/riders", riderAccounts.List)
 				route.With(identity.RequirePermission(sqlDB, "admin.riders.review")).Post("/riders/{id}/decision", riderAccounts.Decide)
 				route.With(identity.RequirePermission(sqlDB, "admin.riders.manage")).Patch("/riders/{id}/status", riderAccounts.SetStatus)
+				route.With(identity.RequirePermission(sqlDB, "admin.riders.manage")).Post("/riders/cancel-requests/{id}/decide", riderAPI.AdminDecideCancelRequest)
+				route.With(identity.RequirePermission(sqlDB, "admin.riders.manage")).Post("/riders/collections/{id}/settle", riderAPI.AdminSettleCOD)
+				route.With(identity.RequirePermission(sqlDB, "admin.catalog.write")).Post("/products/bulk-import", catalogAPI.AdminBulkImportProducts)
+				route.With(identity.RequirePermission(sqlDB, "admin.coupons.manage")).Post("/flash-deals", marketingAPI.AdminCreateFlashDeal)
 				route.With(identity.RequirePermission(sqlDB, "admin.couriers.read")).Get("/couriers", courierAPI.AdminListProviders)
 				route.With(identity.RequirePermission(sqlDB, "admin.couriers.read")).Get("/couriers/steadfast", courierAPI.SteadfastConfig)
 				route.With(identity.RequirePermission(sqlDB, "admin.couriers.read")).Get("/couriers/steadfast/shipments", courierAPI.ListSteadfast)
