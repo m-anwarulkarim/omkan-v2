@@ -43,7 +43,7 @@ export default function HomePage() {
       <StoreHeader />
       <main className="mx-auto max-w-7xl space-y-12 px-4 py-8">
         {/* 1. Hero / Sliders */}
-        <HeroSection />
+        <HeroSection categories={categories} />
 
         {/* 2. Flash Deals */}
         <FlashDealsSection deals={deals} />
