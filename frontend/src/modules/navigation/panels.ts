@@ -1,6 +1,5 @@
 import {
   BarChart3,
-  Bell,
   Bike,
   Bot,
   Boxes,
@@ -9,26 +8,28 @@ import {
   Globe,
   Heart,
   ImageIcon,
-  Layers,
   LayoutDashboard,
   Megaphone,
   MessageSquare,
   Package,
-  Percent,
-  Receipt,
-  RefreshCcw,
   Settings2,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Store,
-  Tag,
   Truck,
-  UserCheck,
   UserRound,
   Users,
   Wallet,
+  type LucideIcon,
 } from "lucide-react";
+
+export interface NavItem {
+  href?: string;
+  title: string;
+  icon?: LucideIcon;
+  children?: NavItem[];
+}
 
 export const panels = [
   { href: "/admin", title: "Admin", description: "Operations and platform setup", icon: LayoutDashboard },
@@ -37,54 +38,199 @@ export const panels = [
   { href: "/account", title: "Customer", description: "Account and orders", icon: UserRound },
 ];
 
-export const adminLinks = [
-  { href: "/admin", title: "Overview", icon: LayoutDashboard },
-  { href: "/admin/products", title: "All Products", icon: Package },
-  { href: "/admin/categories", title: "Categories", icon: Layers },
-  { href: "/admin/brands", title: "Brands", icon: Tag },
-  { href: "/admin/attributes", title: "Attributes & Units", icon: Sparkles },
-  { href: "/admin/reviews", title: "Product Reviews", icon: MessageSquare },
-  { href: "/admin/orders", title: "Orders & Sales", icon: ShoppingBag },
-  { href: "/admin/pos", title: "POS System", icon: Receipt },
-  { href: "/admin/refunds", title: "Refund Requests", icon: RefreshCcw },
-  { href: "/admin/shipping-labels", title: "Shipping Labels", icon: FileText },
-  { href: "/admin/customers", title: "Customers", icon: Users },
-  { href: "/admin/classified", title: "Classifieds", icon: Tag },
-  { href: "/admin/sellers", title: "Sellers & KYC", icon: Store },
-  { href: "/admin/seller-hub", title: "Seller Hub", icon: MessageSquare },
-  { href: "/admin/riders", title: "Delivery Riders", icon: Bike },
-  { href: "/admin/couriers", title: "Couriers (BD/UK/Intl)", icon: Truck },
-  { href: "/admin/shipping", title: "Shipping & Geo", icon: Globe },
-  { href: "/admin/sourcing", title: "Kazi Sourcing", icon: Sparkles },
-  { href: "/admin/marketing", title: "Marketing & Feeds", icon: Megaphone },
-  { href: "/admin/blogs", title: "Blogs", icon: FileText },
-  { href: "/admin/website", title: "Website & CMS", icon: Globe },
-  { href: "/admin/payments", title: "Payment Gateways", icon: CreditCard },
-  { href: "/admin/taxes", title: "Taxes & GST", icon: Percent },
-  { href: "/admin/otp-sms", title: "OTP & SMS", icon: Bell },
-  { href: "/admin/affiliate", title: "Affiliate", icon: UserCheck },
-  { href: "/admin/club-points", title: "Club Points", icon: Sparkles },
-  { href: "/admin/ai", title: "AI Config", icon: Bot },
-  { href: "/admin/support", title: "Support & Tickets", icon: MessageSquare },
-  { href: "/admin/notifications", title: "Notifications", icon: Bell },
-  { href: "/admin/media", title: "Media Gallery", icon: ImageIcon },
-  { href: "/admin/staff", title: "Staff & RBAC", icon: ShieldCheck },
-  { href: "/admin/reports", title: "Reports", icon: BarChart3 },
-  { href: "/admin/modules", title: "Module Toggles", icon: Boxes },
-  { href: "/admin/setup", title: "Platform Setup", icon: Settings2 },
-  { href: "/admin/system", title: "System & Audit", icon: ShieldCheck },
+export const adminLinks: NavItem[] = [
+  { href: "/admin", title: "Dashboard", icon: LayoutDashboard },
+  {
+    title: "Product Management",
+    icon: Package,
+    children: [
+      {
+        title: "Product Operation",
+        children: [
+          { href: "/admin/products", title: "All Products" },
+          { href: "/admin/products?scope=inhouse", title: "In House Products" },
+          { href: "/admin/products?scope=seller", title: "Seller Product" },
+          { href: "/admin/products?type=digital", title: "Digital Products" },
+          { href: "/admin/products?tab=bulk", title: "Bulk Import/Export" },
+          { href: "/admin/reviews", title: "Product Reviews" },
+        ],
+      },
+      {
+        title: "Product Setup",
+        children: [
+          { href: "/admin/categories", title: "Categories" },
+          { href: "/admin/brands", title: "Brand" },
+          { href: "/admin/attributes", title: "Attribute & Colors" },
+          { href: "/admin/attributes?tab=units", title: "Units & Warranty" },
+          { href: "/admin/attributes?tab=size-guide", title: "Size Guide" },
+          { href: "/admin/attributes?tab=labels", title: "Custom Label & Notes" },
+        ],
+      },
+      {
+        title: "Auction & Wholesale",
+        children: [
+          { href: "/admin/products?type=auction", title: "All Auction Products" },
+          { href: "/admin/products?type=wholesale", title: "Wholesale Products" },
+          { href: "/admin/products?type=preorder", title: "Preorder Products" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Orders & Sales",
+    icon: ShoppingBag,
+    children: [
+      {
+        title: "Sales",
+        children: [
+          { href: "/admin/orders", title: "All Orders" },
+          { href: "/admin/orders?scope=inhouse", title: "Inhouse Orders" },
+          { href: "/admin/orders?scope=seller", title: "Seller Orders" },
+          { href: "/admin/orders?status=pending", title: "Unpaid / Pending Orders" },
+        ],
+      },
+      {
+        title: "POS System",
+        children: [
+          { href: "/admin/pos", title: "POS Manager" },
+          { href: "/admin/pos?tab=orders", title: "POS Orders" },
+        ],
+      },
+      {
+        title: "Refunds",
+        children: [
+          { href: "/admin/refunds", title: "Refund Requests" },
+          { href: "/admin/refunds?tab=reasons", title: "Refund Reasons" },
+        ],
+      },
+      { href: "/admin/shipping-labels", title: "Shipping Labels" },
+    ],
+  },
+  {
+    title: "Users & Sellers",
+    icon: Users,
+    children: [
+      {
+        title: "Customers",
+        children: [
+          { href: "/admin/customers", title: "Customer List" },
+          { href: "/admin/classified", title: "Classified Products" },
+        ],
+      },
+      {
+        title: "Sellers",
+        children: [
+          { href: "/admin/sellers", title: "All Sellers & KYC" },
+          { href: "/admin/seller-hub", title: "Seller Hub & Requests" },
+        ],
+      },
+      {
+        title: "Delivery Boy",
+        children: [
+          { href: "/admin/riders", title: "All Delivery Boy" },
+          { href: "/admin/riders?tab=cancel-requests", title: "Cancel Request" },
+          { href: "/admin/riders?tab=collections", title: "Collected Histories" },
+        ],
+      },
+      { href: "/admin/staff", title: "Staff & Permissions" },
+    ],
+  },
+  {
+    title: "Shipping & Couriers",
+    icon: Truck,
+    children: [
+      {
+        title: "Courier Management",
+        children: [
+          { href: "/admin/couriers?provider=steadfast", title: "Steadfast" },
+          { href: "/admin/couriers?provider=pathao", title: "Pathao" },
+          { href: "/admin/couriers?provider=redx", title: "Redx" },
+          { href: "/admin/couriers?provider=shiprocket", title: "Shiprocket" },
+          { href: "/admin/couriers", title: "UK & International" },
+        ],
+      },
+      {
+        title: "Shipping System",
+        children: [
+          { href: "/admin/shipping", title: "Shipping Configuration" },
+          { href: "/admin/shipping?tab=carriers", title: "Carriers & Pickup Points" },
+          { href: "/admin/shipping?tab=geo", title: "Countries, States & Cities" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Customization",
+    icon: Sparkles,
+    children: [
+      { href: "/admin/sourcing", title: "Kazi Platform API" },
+      { href: "/admin/sourcing?tab=orders", title: "Sourcing Orders" },
+    ],
+  },
+  {
+    title: "Marketing & Promotions",
+    icon: Megaphone,
+    children: [
+      {
+        title: "Promotion & Offers",
+        children: [
+          { href: "/admin/marketing", title: "Coupon & Flash Sales" },
+          { href: "/admin/marketing?tab=feeds", title: "GMC & FB Catalogue" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Content & Design",
+    icon: FileText,
+    children: [
+      { href: "/admin/website", title: "Website & CMS Pages" },
+      { href: "/admin/blogs", title: "Blog System" },
+      { href: "/admin/media", title: "Uploaded Files" },
+    ],
+  },
+  {
+    title: "Support & Communication",
+    icon: MessageSquare,
+    children: [
+      { href: "/admin/support", title: "Tickets & Queries" },
+      { href: "/admin/notifications", title: "Notifications" },
+    ],
+  },
+  {
+    title: "Integrations & Addons",
+    icon: Boxes,
+    children: [
+      { href: "/admin/payments", title: "Payment Gateways" },
+      { href: "/admin/taxes", title: "GST & Taxes" },
+      { href: "/admin/otp-sms", title: "OTP & SMS" },
+      { href: "/admin/affiliate", title: "Affiliate System" },
+      { href: "/admin/club-points", title: "Club Point System" },
+      { href: "/admin/ai", title: "AI Studio" },
+    ],
+  },
+  { href: "/admin/reports", title: "Report Center", icon: BarChart3 },
+  {
+    title: "Setup & System",
+    icon: Settings2,
+    children: [
+      { href: "/admin/modules", title: "Features Activation" },
+      { href: "/admin/setup", title: "Platform Setup" },
+      { href: "/admin/system", title: "System & Audit Logs" },
+    ],
+  },
 ];
 
-export const sellerLinks = [
+export const sellerLinks: NavItem[] = [
   { href: "/seller", title: "Dashboard", icon: LayoutDashboard },
   { href: "/seller/products", title: "Products", icon: Package },
   { href: "/seller/orders", title: "Orders", icon: ShoppingBag },
   { href: "/seller/payouts", title: "Payouts", icon: Wallet },
 ];
 
-export const riderLinks = [{ href: "/rider", title: "Jobs & Finance", icon: Bike }];
+export const riderLinks: NavItem[] = [{ href: "/rider", title: "Jobs & Finance", icon: Bike }];
 
-export const customerLinks = [
+export const customerLinks: NavItem[] = [
   { href: "/account", title: "Overview", icon: UserRound },
   { href: "/account/orders", title: "Orders", icon: ShoppingBag },
   { href: "/account/wallet", title: "Wallet & Points", icon: Wallet },
