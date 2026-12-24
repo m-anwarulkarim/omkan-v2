@@ -548,9 +548,156 @@ export const adminLinks: NavItem[] = [
 
 export const sellerLinks: NavItem[] = [
   { href: "/seller", title: "Dashboard", icon: LayoutDashboard },
-  { href: "/seller/products", title: "Products", icon: Package },
-  { href: "/seller/orders", title: "Orders", icon: ShoppingBag },
-  { href: "/seller/payouts", title: "Payouts", icon: Wallet },
+
+  {
+    section: "PRODUCTS",
+    title: "Product Management",
+    icon: Package,
+    children: [
+      {
+        title: "Products",
+        children: [
+          { href: "/seller/products", title: "All Products" },
+          { href: "/seller/products?action=new", title: "Add New Product" },
+          { href: "/seller/products?type=digital&action=new", title: "Add New Digital Product" },
+        ],
+      },
+      {
+        title: "Product Setup",
+        children: [
+          {
+            title: "Notes",
+            children: [
+              { href: "/seller/product-setup?tab=notes&action=new", title: "Add New Note" },
+              { href: "/seller/product-setup?tab=notes", title: "Note List" },
+            ],
+          },
+          { href: "/seller/product-setup?tab=size-chart", title: "Size Chart" },
+        ],
+      },
+      {
+        title: "Product Operation",
+        children: [
+          { href: "/seller/products?tab=bulk", title: "Product Bulk Upload" },
+          { href: "/seller/reviews", title: "Product Reviews" },
+          { href: "/seller/product-setup?tab=custom-label", title: "Custom Label" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Auction Products",
+    icon: Gavel,
+    children: [
+      { href: "/seller/products?type=auction&action=new", title: "Add New Auction Product" },
+      { href: "/seller/products?type=auction", title: "All Auction Products" },
+      { href: "/seller/orders?type=auction", title: "Auction Product Orders" },
+    ],
+  },
+  {
+    title: "Wholesale Products",
+    icon: Boxes,
+    children: [
+      { href: "/seller/products?type=wholesale&action=new", title: "Add New Wholesale Product" },
+      { href: "/seller/products?type=wholesale", title: "All Wholesale Products" },
+    ],
+  },
+
+  {
+    section: "ORDERS & SALES",
+    title: "Sales",
+    icon: ShoppingBag,
+    children: [{ href: "/seller/orders", title: "Orders" }],
+  },
+  {
+    title: "POS System",
+    icon: CreditCard,
+    children: [
+      { href: "/seller/pos", title: "POS Manager" },
+      { href: "/seller/pos?tab=config", title: "POS Configuration" },
+      { href: "/seller/pos?tab=orders", title: "POS Orders" },
+      { href: "/seller/pos?tab=products", title: "POS Products" },
+    ],
+  },
+  {
+    title: "Refunds",
+    icon: RefreshCcw,
+    children: [
+      { href: "/seller/refunds", title: "Received Refund Request" },
+      { href: "/seller/refunds?tab=config", title: "Refund Configuration" },
+    ],
+  },
+  {
+    title: "Preorder",
+    icon: Tag,
+    children: [
+      { href: "/seller/preorder", title: "Preorder Home" },
+      { href: "/seller/preorder?action=new", title: "Add New Preorder Product" },
+      { href: "/seller/preorder?tab=products", title: "Preorder Products" },
+      {
+        title: "Orders (Preorder)",
+        children: [
+          { href: "/seller/preorder?tab=orders", title: "All Orders" },
+          { href: "/seller/preorder?tab=delayed-prepayment", title: "Delayed Prepayment Orders" },
+          { href: "/seller/preorder?tab=delayed-final", title: "Delayed Final Orders" },
+        ],
+      },
+      { href: "/seller/preorder?tab=settings", title: "Preorder Settings" },
+      { href: "/seller/preorder?tab=commission", title: "Preorder Commission History" },
+      { href: "/seller/preorder?tab=conversations", title: "Product Conversations" },
+      { href: "/seller/preorder?tab=queries", title: "Product Queries" },
+      { href: "/seller/preorder?tab=reviews", title: "Product Reviews" },
+    ],
+  },
+
+  { section: "FINANCE", href: "/seller/payouts", title: "Money Withdraw", icon: Wallet },
+  { href: "/seller/payouts?tab=history", title: "Payment History", icon: Receipt },
+  { href: "/seller/payouts?tab=commission", title: "Commission", icon: Percent },
+
+  {
+    section: "COMMUNICATION",
+    title: "Support & Communication",
+    icon: MessageSquare,
+    children: [
+      { href: "/seller/support?tab=conversations", title: "Conversations" },
+      { href: "/seller/support?tab=queries", title: "Product Queries" },
+      { href: "/seller/support", title: "Support Ticket" },
+    ],
+  },
+
+  {
+    section: "MARKETING & PROMOTIONS",
+    title: "Promotion & Offers",
+    icon: Megaphone,
+    children: [
+      { href: "/seller/marketing?tab=promotional", title: "Promotional Product" },
+      { href: "/seller/marketing?tab=category-discount", title: "Category Wise Discount" },
+      { href: "/seller/marketing", title: "Coupon" },
+    ],
+  },
+
+  { section: "CONTENT & DESIGN", href: "/seller/shop-design", title: "Shop Design", icon: Sparkles },
+  { href: "/seller/media", title: "Uploaded Files", icon: ImageIcon },
+
+  { section: "SETTINGS", href: "/seller/settings", title: "Shop Settings", icon: Settings2 },
+  {
+    title: "Package",
+    icon: ShieldCheck,
+    children: [
+      { href: "/seller/packages", title: "Packages" },
+      { href: "/seller/packages?tab=history", title: "Purchase Packages" },
+    ],
+  },
+  {
+    title: "GST System",
+    icon: FileText,
+    children: [
+      { href: "/seller/gst", title: "HSN Assign" },
+      { href: "/seller/gst?tab=wholesale", title: "Wholesale Products" },
+      { href: "/seller/gst?tab=preorder", title: "Preorder Products" },
+      { href: "/seller/gst?tab=auction", title: "Auction Products" },
+    ],
+  },
 ];
 
 export const riderLinks: NavItem[] = [{ href: "/rider", title: "Jobs & Finance", icon: Bike }];
