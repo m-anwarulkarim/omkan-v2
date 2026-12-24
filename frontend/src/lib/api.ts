@@ -5,7 +5,9 @@ export interface ApiEnvelope<T> {
   meta?: { page: number; limit: number; total: number };
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api/v1";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ??
+  (typeof window !== "undefined" ? "/api/v1" : "http://localhost:8080/api/v1");
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<ApiEnvelope<T>> {
   const res = await fetch(`${API_BASE}${path}`, {
