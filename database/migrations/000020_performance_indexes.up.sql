@@ -6,4 +6,4 @@ CREATE INDEX IF NOT EXISTS marketing_flash_deals_active_idx
     ON marketing.flash_deals (status, ends_at) WHERE status = 'active';
 
 CREATE INDEX IF NOT EXISTS riders_cancel_requests_status_idx
-    ON riders.cancel_requests (status, created_at DESC);
+    ON riders.cancel_requests (status, requested_at DESC);

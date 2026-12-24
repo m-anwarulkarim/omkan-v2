@@ -53,12 +53,12 @@ func (h Handler) AdminDecideCancelRequest(w http.ResponseWriter, req *http.Reque
 		httpx.Error(w, 503, "riders unavailable")
 		return
 	}
-	if status != "pending" {
+	if status != "requested" {
 		httpx.Error(w, 409, "cancel request already decided")
 		return
 	}
 	if _, err := tx.ExecContext(req.Context(), `UPDATE riders.cancel_requests
-		SET status=$1, decided_by=$2::uuid, decided_at=now() WHERE id=$3::uuid`, input.Decision, user.ID, id); err != nil {
+		SET status=$1, reviewed_by=$2::uuid, reviewed_at=now() WHERE id=$3::uuid`, input.Decision, user.ID, id); err != nil {
 		httpx.Error(w, 503, "riders unavailable")
 		return
 	}
