@@ -700,7 +700,22 @@ export const sellerLinks: NavItem[] = [
   },
 ];
 
-export const riderLinks: NavItem[] = [{ href: "/rider", title: "Jobs & Finance", icon: Bike }];
+export const riderLinks: NavItem[] = [
+  { href: "/rider", title: "Dashboard", icon: LayoutDashboard },
+
+  { section: "DELIVERIES", href: "/rider/deliveries?status=assigned", title: "Assigned Delivery", icon: Truck },
+  { href: "/rider/deliveries?status=picked_up", title: "Picked Up Delivery", icon: Package },
+  { href: "/rider/deliveries?status=on_the_way", title: "On The Way Delivery", icon: Bike },
+  { href: "/rider/deliveries?status=pending", title: "Pending Delivery", icon: Boxes },
+  { href: "/rider/deliveries?status=delivered", title: "Completed Delivery", icon: ShieldCheck },
+  { href: "/rider/deliveries?status=cancelled", title: "Cancelled Delivery", icon: RefreshCcw },
+  { href: "/rider/cancel-requests", title: "Request to Cancel", icon: FileText },
+
+  { section: "FINANCE", href: "/rider/collections", title: "Total Collection", icon: Receipt },
+  { href: "/rider/earnings", title: "Earnings", icon: Wallet },
+
+  { section: "ACCOUNT", href: "/rider/profile", title: "Manage Profile", icon: UserCheck },
+];
 
 export const customerLinks: NavItem[] = [
   { href: "/account", title: "Overview", icon: UserRound },

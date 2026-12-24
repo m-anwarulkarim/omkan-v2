@@ -1,34 +1,39 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { RoleSidebarShell } from "@/components/layout/RoleSidebarShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
 import { riderLinks } from "@/modules/navigation/panels";
+
+interface RiderOverview {
+  assigned_count: number;
+  picked_up_count: number;
+  on_the_way_count: number;
+  delivered_count: number;
+  cancelled_count: number;
+  cod_unsettled_minor: number;
+  total_collected_minor: number;
+  total_earned_minor: number;
+}
 
 interface RiderJob {
   id: string;
   order_id: string;
+  order_number: string;
   status: string;
 }
 
 export default function RiderDashboardPage() {
+  const [overview, setOverview] = useState<RiderOverview | null>(null);
   const [jobs, setJobs] = useState<RiderJob[]>([]);
-  const [finance, setFinance] = useState<{ cod_unsettled_minor: number; total_earned_minor: number }>({
-    cod_unsettled_minor: 0,
-    total_earned_minor: 0,
-  });
-  const [payoutAmt, setPayoutAmt] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
 
   function load() {
+    apiFetch<RiderOverview>("/rider/overview").then((r) => setOverview(r.data)).catch(() => {});
     apiFetch<RiderJob[]>("/rider/jobs").then((r) => setJobs(r.data ?? [])).catch(() => {});
-    apiFetch<{ cod_unsettled_minor: number; total_earned_minor: number }>("/rider/finance")
-      .then((r) => setFinance(r.data))
-      .catch(() => {});
   }
 
   useEffect(() => {
@@ -40,64 +45,65 @@ export default function RiderDashboardPage() {
     load();
   }
 
-  async function requestPayout(e: React.FormEvent) {
-    e.preventDefault();
-    setMsg(null);
-    const val = Number(payoutAmt);
-    if (!Number.isFinite(val) || val <= 0) return;
-    try {
-      await apiFetch("/rider/payouts", {
-        method: "POST",
-        body: JSON.stringify({ amount_minor: Math.round(val * 100), currency: "BDT" }),
-      });
-      setMsg("Payout requested.");
-      setPayoutAmt("");
-    } catch (err) {
-      setMsg(err instanceof Error ? err.message : "Payout request failed");
-    }
-  }
+  const fmt = (minor?: number) => `৳${((minor ?? 0) / 100).toLocaleString("en-BD", { minimumFractionDigits: 2 })}`;
 
   return (
-    <RoleSidebarShell roleLabel="Rider" title="Delivery Jobs & Earnings" eyebrow="Rider Workspace" navItems={riderLinks}>
+    <RoleSidebarShell roleLabel="Rider" title="Rider Dashboard" eyebrow="Delivery Workspace" navItems={riderLinks}>
       <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-xs uppercase text-slate-500">Total Earned</CardTitle></CardHeader>
-            <CardContent className="text-2xl font-bold">{(finance.total_earned_minor / 100).toFixed(2)} BDT</CardContent>
+            <CardHeader className="pb-2"><CardTitle className="text-xs uppercase text-muted-foreground">Completed Delivery</CardTitle></CardHeader>
+            <CardContent className="text-2xl font-bold text-emerald-600">{overview?.delivered_count ?? 0}</CardContent>
           </Card>
           <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-xs uppercase text-slate-500">COD Unsettled</CardTitle></CardHeader>
-            <CardContent className="text-2xl font-bold text-amber-600">{(finance.cod_unsettled_minor / 100).toFixed(2)} BDT</CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2"><CardTitle className="text-xs uppercase text-slate-500">Request Payout</CardTitle></CardHeader>
+            <CardHeader className="pb-2"><CardTitle className="text-xs uppercase text-muted-foreground">Active Deliveries</CardTitle></CardHeader>
             <CardContent>
-              <form onSubmit={requestPayout} className="flex gap-2">
-                <Input type="number" step="0.01" placeholder="Amount" value={payoutAmt} onChange={(e) => setPayoutAmt(e.target.value)} />
-                <Button type="submit" size="sm">Request</Button>
-              </form>
-              {msg && <p className="mt-1 text-xs text-emerald-600">{msg}</p>}
+              <div className="text-2xl font-bold">
+                {(overview?.assigned_count ?? 0) + (overview?.picked_up_count ?? 0) + (overview?.on_the_way_count ?? 0)}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {overview?.assigned_count ?? 0} assigned · {overview?.on_the_way_count ?? 0} on the way
+              </p>
             </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-xs uppercase text-muted-foreground">Total Collection</CardTitle></CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{fmt(overview?.total_collected_minor)}</div>
+              <p className="text-xs text-amber-600">Unsettled: {fmt(overview?.cod_unsettled_minor)}</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-xs uppercase text-muted-foreground">Total Earnings</CardTitle></CardHeader>
+            <CardContent className="text-2xl font-bold">{fmt(overview?.total_earned_minor)}</CardContent>
           </Card>
         </div>
 
         <Card>
-          <CardHeader><CardTitle className="text-sm">Assigned & Available Jobs</CardTitle></CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="text-base">Recent Delivery Jobs</CardTitle>
+              <CardDescription>Accept available jobs or update active delivery milestones.</CardDescription>
+            </div>
+            <Button size="sm" variant="outline" asChild>
+              <Link href="/rider/deliveries?status=assigned">View All Deliveries</Link>
+            </Button>
+          </CardHeader>
           <CardContent className="space-y-2">
             {jobs.length === 0 ? (
-              <p className="text-xs text-slate-500">No delivery jobs available.</p>
+              <p className="py-4 text-center text-xs text-muted-foreground">No delivery jobs available right now.</p>
             ) : (
-              jobs.map((j) => (
+              jobs.slice(0, 8).map((j) => (
                 <div key={j.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-xs">
-                  <div>
-                    <span className="font-mono font-semibold">{j.id.slice(0, 8)}</span>
-                    <Badge variant="secondary" className="ml-2">{j.status}</Badge>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-semibold">{j.order_number || j.id.slice(0, 8)}</span>
+                    <Badge variant="secondary">{j.status}</Badge>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {j.status === "unassigned" && <Button size="sm" onClick={() => act(j.id, "accept")}>Accept</Button>}
                     {j.status === "assigned" && <Button size="sm" onClick={() => act(j.id, "pickup")}>Pick Up</Button>}
                     {j.status === "picked_up" && <Button size="sm" onClick={() => act(j.id, "on-the-way")}>On the Way</Button>}
-                    {j.status === "on_the_way" && <Button size="sm" onClick={() => act(j.id, "deliver")}>Deliver</Button>}
+                    {j.status === "on_the_way" && <Button size="sm" onClick={() => act(j.id, "deliver")}>Mark Delivered</Button>}
                   </div>
                 </div>
               ))

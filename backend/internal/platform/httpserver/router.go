@@ -249,6 +249,7 @@ func Router(deps Dependencies) http.Handler {
 			riderAPI := riders.Handler{DB: sqlDB}
 			r.Route("/api/v1/rider", func(route chi.Router) {
 				route.Use(identity.RequireRoles(deps.Identity, "rider"))
+				route.Get("/overview", riderAPI.Overview)
 				route.Get("/jobs", riderAPI.List)
 				route.Get("/jobs/{id}", riderAPI.Detail)
 				route.Post("/jobs/{id}/accept", riderAPI.Accept)
@@ -256,6 +257,9 @@ func Router(deps Dependencies) http.Handler {
 				route.Post("/jobs/{id}/on-the-way", riderAPI.OnTheWay)
 				route.Post("/jobs/{id}/deliver", riderAPI.Deliver)
 				route.Post("/jobs/{id}/cancel-request", riderAPI.RequestCancel)
+				route.Get("/cancel-requests", riderAPI.ListCancelRequests)
+				route.Get("/collections", riderAPI.ListCollections)
+				route.Get("/earnings", riderAPI.ListEarnings)
 				route.Get("/finance", riderAPI.Finance)
 				route.Post("/payouts", riderAPI.RequestPayout)
 			})
