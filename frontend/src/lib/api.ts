@@ -19,6 +19,9 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<Api
     credentials: "include",
     cache: "no-store",
   });
+  if (res.status === 204) {
+    return { success: true, data: null as T };
+  }
   const body = (await res.json()) as ApiEnvelope<T> & { error?: string };
   if (!res.ok) {
     throw new Error(body.error ?? body.message ?? `Request failed (${res.status})`);
