@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import type { ProductCardItem } from "./FeaturedProductsSection";
+import { Card, CardContent } from "@/components/ui/card";
+import { ProductCard, type ProductCardData } from "./ProductCard";
 
 export function ProductShelfSection({
   title,
@@ -16,7 +16,7 @@ export function ProductShelfSection({
   title: string;
   subtitle: string;
   viewAllHref: string;
-  products: ProductCardItem[];
+  products: ProductCardData[];
   emptyText: string;
 }) {
   const items = products.slice(0, 8);
@@ -35,19 +35,7 @@ export function ProductShelfSection({
         <Card><CardContent className="py-8 text-center text-xs text-muted-foreground">{emptyText}</CardContent></Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {items.map((p) => (
-            <Link key={p.id} href={`/products/${p.slug}`}>
-              <Card className="h-full transition hover:border-emerald-500">
-                <CardHeader className="pb-2">
-                  <CardTitle className="line-clamp-2 text-sm">{p.name}</CardTitle>
-                  <CardDescription className="text-xs">{p.slug}</CardDescription>
-                </CardHeader>
-                <CardContent className="text-sm font-bold text-emerald-600">
-                  {p.price_minor ? `${(p.price_minor / 100).toFixed(2)} ${p.currency ?? "BDT"}` : "View Product"}
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
+          {items.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       )}
     </section>

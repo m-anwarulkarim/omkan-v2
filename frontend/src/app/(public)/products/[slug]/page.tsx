@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { GitCompareArrows, Heart, ImageIcon, ShoppingCart, Star } from "lucide-react";
 import { StoreFooter } from "@/components/layout/StoreFooter";
 import { StoreHeader } from "@/components/layout/StoreHeader";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { apiFetch } from "@/lib/api";
+import { ProductCard, type ProductCardData } from "@/modules/storefront/components/ProductCard";
 
 interface Variant {
   id: string;
@@ -31,8 +35,10 @@ interface ProductDetail {
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [product, setProduct] = useState<ProductDetail | null>(null);
+  const [related, setRelated] = useState<ProductCardData[]>([]);
   const [selectedVariant, setSelectedVariant] = useState<string>("");
   const [qty, setQty] = useState(1);
+  const [wishlisted, setWishlisted] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [reviews, setReviews] = useState<{ id: string; rating: number; comment?: string }[]>([]);
   const [queries, setQueries] = useState<{ id: string; question: string; answer?: string }[]>([]);
@@ -53,7 +59,12 @@ export default function ProductDetailPage() {
           .catch(() => {});
       })
       .catch(() => setProduct(null));
+    apiFetch<ProductCardData[]>("/catalog/products")
+      .then((r) => setRelated((r.data ?? []).filter((p) => p.slug !== slug).slice(0, 4)))
+      .catch(() => {});
   }, [slug]);
+
+  const activeVariant = product?.variants?.find((v) => v.id === selectedVariant);
 
   async function addToCart() {
     if (!selectedVariant) return;
@@ -69,6 +80,26 @@ export default function ProductDetailPage() {
     }
   }
 
+  async function toggleWishlist() {
+    if (!product) return;
+    try {
+      if (wishlisted) {
+        await apiFetch(`/account/wishlist/${product.id}`, { method: "DELETE" });
+        setWishlisted(false);
+        setStatusMsg("Removed from wishlist.");
+      } else {
+        await apiFetch("/account/wishlist", {
+          method: "POST",
+          body: JSON.stringify({ product_id: product.id }),
+        });
+        setWishlisted(true);
+        setStatusMsg("Added to wishlist.");
+      }
+    } catch {
+      setStatusMsg("Please sign in to manage your wishlist.");
+    }
+  }
+
   async function submitQuestion(e: React.FormEvent) {
     e.preventDefault();
     if (!product || !question.trim()) return;
@@ -77,6 +108,7 @@ export default function ProductDetailPage() {
       body: JSON.stringify({ product_id: product.id, question: question.trim() }),
     }).catch(() => {});
     setQuestion("");
+    setStatusMsg("Question submitted.");
   }
 
   async function submitReview(e: React.FormEvent) {
@@ -87,84 +119,172 @@ export default function ProductDetailPage() {
       body: JSON.stringify({ product_id: product.id, rating: 5, comment: reviewComment.trim() }),
     }).catch(() => {});
     setReviewComment("");
+    setStatusMsg("Review submitted.");
   }
 
   return (
     <>
       <StoreHeader />
-      <main className="mx-auto min-h-[70vh] max-w-5xl space-y-6 px-4 py-8">
+      <main className="mx-auto min-h-[70vh] max-w-6xl space-y-8 px-4 py-8">
         {!product ? (
-          <p className="text-sm text-slate-500">Loading product...</p>
+          <Card><CardContent className="py-12 text-center text-sm text-muted-foreground">Loading product...</CardContent></Card>
         ) : (
           <>
+            {statusMsg && <Alert><AlertDescription>{statusMsg}</AlertDescription></Alert>}
+
             <Card>
-              <CardHeader>
-                <CardTitle className="text-2xl">{product.name}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                {product.description && <p className="text-sm text-slate-600 dark:text-slate-300">{product.description}</p>}
-                <div className="flex flex-wrap gap-2">
-                  {(product.variants ?? []).map((v) => (
-                    <Button
-                      key={v.id}
-                      type="button"
-                      variant={selectedVariant === v.id ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setSelectedVariant(v.id)}
-                    >
-                      {v.sku} · {(v.price_minor / 100).toFixed(2)} {v.currency} ({v.available} left)
+              <CardContent className="grid gap-8 p-6 lg:grid-cols-2">
+                {/* Image Gallery */}
+                <div className="space-y-3">
+                  <div className="flex aspect-square items-center justify-center rounded-xl border bg-muted text-muted-foreground/40">
+                    <ImageIcon className="h-20 w-20" />
+                  </div>
+                  <div className="grid grid-cols-4 gap-2">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div key={i} className="flex aspect-square items-center justify-center rounded-lg border bg-muted/60 text-muted-foreground/30">
+                        <ImageIcon className="h-5 w-5" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Product Info */}
+                <div className="space-y-5">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary">In Stock</Badge>
+                      <span className="inline-flex items-center gap-1 text-xs text-amber-500">
+                        <Star className="h-3.5 w-3.5 fill-amber-400" />
+                        <span className="text-muted-foreground">({reviews.length} reviews)</span>
+                      </span>
+                    </div>
+                    <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{product.name}</h1>
+                    {activeVariant && (
+                      <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                        {(activeVariant.price_minor / 100).toFixed(2)} {activeVariant.currency}
+                      </p>
+                    )}
+                  </div>
+
+                  {product.description && (
+                    <p className="text-sm text-muted-foreground">{product.description}</p>
+                  )}
+
+                  {(product.variants ?? []).length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-semibold uppercase text-muted-foreground">Select Variant</p>
+                      <div className="flex flex-wrap gap-2">
+                        {product.variants.map((v) => (
+                          <Button
+                            key={v.id}
+                            type="button"
+                            variant={selectedVariant === v.id ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => setSelectedVariant(v.id)}
+                          >
+                            {v.sku} · {(v.price_minor / 100).toFixed(2)} {v.currency} ({v.available} left)
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Input
+                      type="number"
+                      min={1}
+                      max={activeVariant?.available ?? 99}
+                      value={qty}
+                      onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
+                      className="w-24"
+                    />
+                    <Button onClick={addToCart} className="gap-1.5 bg-emerald-600 hover:bg-emerald-700">
+                      <ShoppingCart className="h-4 w-4" /> Add to Cart
                     </Button>
-                  ))}
+                    <Button type="button" variant="outline" size="icon" onClick={toggleWishlist} aria-label="Wishlist">
+                      <Heart className={`h-4 w-4 ${wishlisted ? "fill-rose-500 text-rose-500" : ""}`} />
+                    </Button>
+                    <Button type="button" variant="outline" size="icon" asChild aria-label="Compare">
+                      <Link href="/compare"><GitCompareArrows className="h-4 w-4" /></Link>
+                    </Button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <Input
-                    type="number"
-                    min={1}
-                    max={100}
-                    value={qty}
-                    onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
-                    className="w-24"
-                  />
-                  <Button type="button" onClick={addToCart}>Add to Cart</Button>
-                </div>
-                {statusMsg && <p className="text-xs font-medium text-emerald-600">{statusMsg}</p>}
               </CardContent>
             </Card>
 
+            {/* Reviews & Q&A Tabs */}
             <Tabs defaultValue="reviews">
               <TabsList>
                 <TabsTrigger value="reviews">Reviews ({reviews.length})</TabsTrigger>
-                <TabsTrigger value="qa">Q&amp;A ({queries.length})</TabsTrigger>
+                <TabsTrigger value="queries">Product Queries ({queries.length})</TabsTrigger>
               </TabsList>
-              <TabsContent value="reviews" className="space-y-3 pt-3">
-                <form onSubmit={submitReview} className="flex gap-2">
-                  <Input placeholder="Write a product review..." value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} />
-                  <Button type="submit" size="sm">Submit</Button>
-                </form>
-                {reviews.map((r) => (
-                  <Card key={r.id}>
-                    <CardContent className="p-3 text-xs">
-                      <Badge variant="secondary" className="mr-2">{r.rating} ★</Badge>
-                      <span>{r.comment}</span>
-                    </CardContent>
-                  </Card>
-                ))}
+
+              <TabsContent value="reviews" className="mt-4 space-y-4">
+                <Card>
+                  <CardHeader><CardTitle className="text-base">Write a Review</CardTitle></CardHeader>
+                  <CardContent>
+                    <form onSubmit={submitReview} className="space-y-3">
+                      <Textarea
+                        placeholder="Share your experience with this product..."
+                        value={reviewComment}
+                        onChange={(e) => setReviewComment(e.target.value)}
+                      />
+                      <Button type="submit" size="sm">Submit Review</Button>
+                    </form>
+                  </CardContent>
+                </Card>
+                {reviews.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No reviews yet.</p>
+                ) : (
+                  reviews.map((r) => (
+                    <Card key={r.id}>
+                      <CardContent className="p-4 text-sm">
+                        <div className="font-semibold text-amber-500">{"★".repeat(r.rating)}</div>
+                        <p className="mt-1 text-muted-foreground">{r.comment}</p>
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
               </TabsContent>
-              <TabsContent value="qa" className="space-y-3 pt-3">
-                <form onSubmit={submitQuestion} className="flex gap-2">
-                  <Textarea placeholder="Ask a question about this product..." value={question} onChange={(e) => setQuestion(e.target.value)} />
-                  <Button type="submit" size="sm">Ask</Button>
-                </form>
-                {queries.map((q) => (
-                  <Card key={q.id}>
-                    <CardContent className="space-y-1 p-3 text-xs">
-                      <p className="font-semibold">Q: {q.question}</p>
-                      {q.answer && <p className="text-slate-600 dark:text-slate-300">A: {q.answer}</p>}
-                    </CardContent>
-                  </Card>
-                ))}
+
+              <TabsContent value="queries" className="mt-4 space-y-4">
+                <Card>
+                  <CardHeader><CardTitle className="text-base">Ask a Question</CardTitle></CardHeader>
+                  <CardContent>
+                    <form onSubmit={submitQuestion} className="flex gap-2">
+                      <Input
+                        placeholder="Ask the seller about size, warranty, delivery..."
+                        value={question}
+                        onChange={(e) => setQuestion(e.target.value)}
+                      />
+                      <Button type="submit" size="sm">Ask</Button>
+                    </form>
+                  </CardContent>
+                </Card>
+                {queries.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">No questions yet.</p>
+                ) : (
+                  queries.map((q) => (
+                    <Card key={q.id}>
+                      <CardContent className="p-4 text-sm">
+                        <p className="font-semibold">Q: {q.question}</p>
+                        {q.answer && <p className="mt-1 text-muted-foreground">A: {q.answer}</p>}
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
               </TabsContent>
             </Tabs>
+
+            {/* Related Products */}
+            {related.length > 0 && (
+              <section className="space-y-4">
+                <h2 className="text-xl font-bold tracking-tight">Related Products</h2>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {related.map((p) => <ProductCard key={p.id} product={p} />)}
+                </div>
+              </section>
+            )}
           </>
         )}
       </main>

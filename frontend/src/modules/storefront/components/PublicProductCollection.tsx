@@ -1,19 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { StoreFooter } from "@/components/layout/StoreFooter";
 import { StoreHeader } from "@/components/layout/StoreHeader";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
-
-interface PublicProduct {
-  id: string;
-  name: string;
-  slug: string;
-  currency?: string;
-  price_minor?: number;
-}
+import { ProductCard, type ProductCardData } from "./ProductCard";
 
 export function PublicProductCollection({
   title,
@@ -24,11 +16,11 @@ export function PublicProductCollection({
   subtitle: string;
   emptyText: string;
 }) {
-  const [products, setProducts] = useState<PublicProduct[]>([]);
+  const [products, setProducts] = useState<ProductCardData[]>([]);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    apiFetch<PublicProduct[]>("/catalog/products")
+    apiFetch<ProductCardData[]>("/catalog/products")
       .then((r) => setProducts(r.data ?? []))
       .catch(() => {})
       .finally(() => setLoaded(true));
@@ -51,19 +43,7 @@ export function PublicProductCollection({
           </Card>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            {products.map((p) => (
-              <Link key={p.id} href={`/products/${p.slug}`}>
-                <Card className="h-full transition hover:border-emerald-500">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="line-clamp-2 text-sm">{p.name}</CardTitle>
-                    <CardDescription className="text-xs">{p.slug}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="text-sm font-bold text-emerald-600">
-                    {p.price_minor ? `${(p.price_minor / 100).toFixed(2)} ${p.currency ?? "BDT"}` : "View details"}
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
+            {products.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         )}
       </main>
