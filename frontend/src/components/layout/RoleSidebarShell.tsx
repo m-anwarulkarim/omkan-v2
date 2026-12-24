@@ -137,7 +137,14 @@ function SidebarContent({
         <Separator className="my-3" />
         <nav className="space-y-1">
           {navItems.map((item) => (
-            <NavBranch key={item.title + (item.href ?? "")} item={item} depth={0} fullPath={fullPath} pathname={pathname} filter={normalized} />
+            <div key={item.title + (item.href ?? "")}>
+              {item.section && !normalized && (
+                <p className="mt-3 mb-1 px-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {item.section}
+                </p>
+              )}
+              <NavBranch item={item} depth={0} fullPath={fullPath} pathname={pathname} filter={normalized} />
+            </div>
           ))}
         </nav>
       </div>
