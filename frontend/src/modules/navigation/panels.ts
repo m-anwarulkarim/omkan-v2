@@ -1,15 +1,32 @@
 import {
+  BarChart3,
+  Bell,
   Bike,
+  Bot,
   Boxes,
+  CreditCard,
+  FileText,
+  Globe,
   Heart,
   ImageIcon,
+  Layers,
   LayoutDashboard,
+  Megaphone,
   MessageSquare,
   Package,
+  Percent,
+  Receipt,
+  RefreshCcw,
   Settings2,
+  ShieldCheck,
   ShoppingBag,
+  Sparkles,
   Store,
+  Tag,
+  Truck,
+  UserCheck,
   UserRound,
+  Users,
   Wallet,
 } from "lucide-react";
 
@@ -22,11 +39,40 @@ export const panels = [
 
 export const adminLinks = [
   { href: "/admin", title: "Overview", icon: LayoutDashboard },
-  { href: "/admin/orders", title: "Orders", icon: ShoppingBag },
-  { href: "/admin/riders", title: "Riders", icon: Bike },
+  { href: "/admin/products", title: "All Products", icon: Package },
+  { href: "/admin/categories", title: "Categories", icon: Layers },
+  { href: "/admin/brands", title: "Brands", icon: Tag },
+  { href: "/admin/attributes", title: "Attributes & Units", icon: Sparkles },
+  { href: "/admin/reviews", title: "Product Reviews", icon: MessageSquare },
+  { href: "/admin/orders", title: "Orders & Sales", icon: ShoppingBag },
+  { href: "/admin/pos", title: "POS System", icon: Receipt },
+  { href: "/admin/refunds", title: "Refund Requests", icon: RefreshCcw },
+  { href: "/admin/shipping-labels", title: "Shipping Labels", icon: FileText },
+  { href: "/admin/customers", title: "Customers", icon: Users },
+  { href: "/admin/classified", title: "Classifieds", icon: Tag },
+  { href: "/admin/sellers", title: "Sellers & KYC", icon: Store },
+  { href: "/admin/seller-hub", title: "Seller Hub", icon: MessageSquare },
+  { href: "/admin/riders", title: "Delivery Riders", icon: Bike },
+  { href: "/admin/couriers", title: "Couriers (BD/UK/Intl)", icon: Truck },
+  { href: "/admin/shipping", title: "Shipping & Geo", icon: Globe },
+  { href: "/admin/sourcing", title: "Kazi Sourcing", icon: Sparkles },
+  { href: "/admin/marketing", title: "Marketing & Feeds", icon: Megaphone },
+  { href: "/admin/blogs", title: "Blogs", icon: FileText },
+  { href: "/admin/website", title: "Website & CMS", icon: Globe },
+  { href: "/admin/payments", title: "Payment Gateways", icon: CreditCard },
+  { href: "/admin/taxes", title: "Taxes & GST", icon: Percent },
+  { href: "/admin/otp-sms", title: "OTP & SMS", icon: Bell },
+  { href: "/admin/affiliate", title: "Affiliate", icon: UserCheck },
+  { href: "/admin/club-points", title: "Club Points", icon: Sparkles },
+  { href: "/admin/ai", title: "AI Config", icon: Bot },
+  { href: "/admin/support", title: "Support & Tickets", icon: MessageSquare },
+  { href: "/admin/notifications", title: "Notifications", icon: Bell },
   { href: "/admin/media", title: "Media Gallery", icon: ImageIcon },
-  { href: "/admin/modules", title: "Modules", icon: Boxes },
+  { href: "/admin/staff", title: "Staff & RBAC", icon: ShieldCheck },
+  { href: "/admin/reports", title: "Reports", icon: BarChart3 },
+  { href: "/admin/modules", title: "Module Toggles", icon: Boxes },
   { href: "/admin/setup", title: "Platform Setup", icon: Settings2 },
+  { href: "/admin/system", title: "System & Audit", icon: ShieldCheck },
 ];
 
 export const sellerLinks = [
@@ -36,9 +82,7 @@ export const sellerLinks = [
   { href: "/seller/payouts", title: "Payouts", icon: Wallet },
 ];
 
-export const riderLinks = [
-  { href: "/rider", title: "Jobs & Finance", icon: Bike },
-];
+export const riderLinks = [{ href: "/rider", title: "Jobs & Finance", icon: Bike }];
 
 export const customerLinks = [
   { href: "/account", title: "Overview", icon: UserRound },

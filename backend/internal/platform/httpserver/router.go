@@ -258,6 +258,7 @@ func Router(deps Dependencies) http.Handler {
 			sellerAccounts := admin.SellersHandler{DB: sqlDB}
 			staffAccounts := admin.StaffHandler{DB: sqlDB}
 			adminSettings := admin.SettingsHandler{DB: sqlDB}
+			adminPanels := admin.PanelsHandler{DB: sqlDB}
 			r.Route("/api/v1/admin", func(route chi.Router) {
 				route.Use(identity.RequireRoles(deps.Identity, "admin", "super_admin"))
 				route.With(identity.RequirePermission(sqlDB, "admin.overview.read")).Get("/overview", adminOverview.ServeHTTP)
@@ -316,6 +317,13 @@ func Router(deps Dependencies) http.Handler {
 				route.With(identity.RequirePermission(sqlDB, "admin.coupons.manage")).Post("/coupons", adminSettings.CreateCoupon)
 				route.With(identity.RequirePermission(sqlDB, "admin.cms.manage")).Post("/pages", adminSettings.UpsertPage)
 				route.With(identity.RequireModuleEnabled(sqlDB, "modules.pos.enabled"), identity.RequirePermission(sqlDB, "admin.orders.manage")).Post("/pos/sessions", extAPI.OpenPOSSession)
+				route.With(identity.RequirePermission(sqlDB, "admin.sellers.review")).Get("/sellers", adminPanels.ListSellers)
+				route.With(identity.RequirePermission(sqlDB, "admin.coupons.manage")).Get("/coupons", adminPanels.ListCoupons)
+				route.With(identity.RequirePermission(sqlDB, "admin.support.manage")).Get("/tickets", adminPanels.ListTickets)
+				route.With(identity.RequirePermission(sqlDB, "admin.orders.read")).Get("/sourcing-orders", adminPanels.ListSourcingOrders)
+				route.With(identity.RequirePermission(sqlDB, "admin.payments.manage")).Get("/payments/methods", adminPanels.ListPaymentMethods)
+				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Get("/settings", adminPanels.ListSettings)
+				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Patch("/settings", adminPanels.UpdateSetting)
 			})
 		}
 	}

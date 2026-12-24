@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Globe, LogOut, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Separator } from "@/components/ui/separator";
 import { apiFetch } from "@/lib/api";
@@ -35,30 +36,42 @@ function SidebarContent({
   pathname: string;
   onLogout: () => void;
 }) {
+  const [filter, setFilter] = useState("");
+  const visible = navItems.filter((item) => item.title.toLowerCase().includes(filter.toLowerCase()));
+
   return (
     <div className="flex h-full flex-col justify-between bg-white dark:bg-slate-950">
-      <div className="overflow-y-auto p-4">
+      <div className="flex-1 overflow-y-auto p-4">
         <Link href="/" className="flex items-center gap-2 text-lg font-bold tracking-tight">
           <span>OMKAN</span>
           <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-white">
             {roleLabel}
           </span>
         </Link>
-        <Separator className="my-4" />
-        <nav className="space-y-1">
-          {navItems.map(({ href, title, icon: Icon }) => {
+        {navItems.length > 8 && (
+          <Input
+            type="search"
+            placeholder="Search menu..."
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="mt-3 h-8 text-xs"
+          />
+        )}
+        <Separator className="my-3" />
+        <nav className="space-y-0.5">
+          {visible.map(({ href, title, icon: Icon }) => {
             const active = pathname === href || (href !== "/" && href.split("/").length > 2 && pathname.startsWith(href));
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                className={`flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                   active
                     ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
                     : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-900"
                 }`}
               >
-                <Icon size={16} />
+                <Icon size={15} />
                 <span>{title}</span>
               </Link>
             );
