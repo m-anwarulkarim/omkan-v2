@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, Globe, LogOut, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,29 +25,29 @@ function itemMatches(item: NavItem, query: string): boolean {
   return item.children?.some((c) => itemMatches(c, query)) ?? false;
 }
 
-function hasActiveDescendant(item: NavItem, pathname: string): boolean {
+function hasActiveDescendant(item: NavItem, fullPath: string, pathname: string): boolean {
   if (item.href) {
-    const base = item.href.split("?")[0];
-    if (pathname === base || (base !== "/admin" && base.split("/").length > 2 && pathname.startsWith(base))) {
-      return true;
-    }
+    if (fullPath === item.href) return true;
+    if (!item.href.includes("?") && pathname === item.href) return true;
   }
-  return item.children?.some((c) => hasActiveDescendant(c, pathname)) ?? false;
+  return item.children?.some((c) => hasActiveDescendant(c, fullPath, pathname)) ?? false;
 }
 
 function NavBranch({
   item,
   depth,
+  fullPath,
   pathname,
   filter,
 }: {
   item: NavItem;
   depth: number;
+  fullPath: string;
   pathname: string;
   filter: string;
 }) {
-  const activeHere = item.href ? pathname === item.href.split("?")[0] : false;
-  const activeBranch = hasActiveDescendant(item, pathname);
+  const activeHere = item.href ? fullPath === item.href : false;
+  const activeBranch = hasActiveDescendant(item, fullPath, pathname);
   const [open, setOpen] = useState(activeBranch);
   const Icon = item.icon;
 
@@ -76,7 +76,7 @@ function NavBranch({
         {isExpanded && (
           <div className="mt-0.5 space-y-0.5">
             {item.children.map((child) => (
-              <NavBranch key={child.title + (child.href ?? "")} item={child} depth={depth + 1} pathname={pathname} filter={filter} />
+              <NavBranch key={child.title + (child.href ?? "")} item={child} depth={depth + 1} fullPath={fullPath} pathname={pathname} filter={filter} />
             ))}
           </div>
         )}
@@ -103,11 +103,13 @@ function NavBranch({
 function SidebarContent({
   roleLabel,
   navItems,
+  fullPath,
   pathname,
   onLogout,
 }: {
   roleLabel: string;
   navItems: NavItem[];
+  fullPath: string;
   pathname: string;
   onLogout: () => void;
 }) {
@@ -135,7 +137,7 @@ function SidebarContent({
         <Separator className="my-3" />
         <nav className="space-y-1">
           {navItems.map((item) => (
-            <NavBranch key={item.title + (item.href ?? "")} item={item} depth={0} pathname={pathname} filter={normalized} />
+            <NavBranch key={item.title + (item.href ?? "")} item={item} depth={0} fullPath={fullPath} pathname={pathname} filter={normalized} />
           ))}
         </nav>
       </div>
@@ -156,8 +158,11 @@ function SidebarContent({
   );
 }
 
-export function RoleSidebarShell({ roleLabel, title, eyebrow, navItems, children }: RoleSidebarShellProps) {
+function RoleSidebarInner({ roleLabel, title, eyebrow, navItems, children }: RoleSidebarShellProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const qs = searchParams.toString();
+  const fullPath = qs ? `${pathname}?${qs}` : pathname;
   const router = useRouter();
 
   async function handleLogout() {
@@ -169,7 +174,7 @@ export function RoleSidebarShell({ roleLabel, title, eyebrow, navItems, children
     <div className="flex min-h-screen bg-slate-50 dark:bg-slate-900/40">
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 md:block dark:border-slate-800">
         <div className="sticky top-0 h-screen">
-          <SidebarContent roleLabel={roleLabel} navItems={navItems} pathname={pathname} onLogout={handleLogout} />
+          <SidebarContent roleLabel={roleLabel} navItems={navItems} fullPath={fullPath} pathname={pathname} onLogout={handleLogout} />
         </div>
       </aside>
 
@@ -186,12 +191,20 @@ export function RoleSidebarShell({ roleLabel, title, eyebrow, navItems, children
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-64 p-0">
-              <SidebarContent roleLabel={roleLabel} navItems={navItems} pathname={pathname} onLogout={handleLogout} />
+              <SidebarContent roleLabel={roleLabel} navItems={navItems} fullPath={fullPath} pathname={pathname} onLogout={handleLogout} />
             </SheetContent>
           </Sheet>
         </header>
         <main className="flex-1 p-4 md:p-8">{children}</main>
       </div>
     </div>
+  );
+}
+
+export function RoleSidebarShell(props: RoleSidebarShellProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-50 p-6 text-sm text-slate-500">Loading workspace...</div>}>
+      <RoleSidebarInner {...props} />
+    </Suspense>
   );
 }

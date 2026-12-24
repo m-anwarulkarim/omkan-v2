@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { RoleSidebarShell } from "@/components/layout/RoleSidebarShell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,12 @@ interface AdminProduct {
   status: string;
 }
 
-export default function AdminProductsPage() {
+function AdminProductsInner() {
+  const params = useSearchParams();
+  const scope = params.get("scope");
+  const pType = params.get("type");
+  const tab = params.get("tab");
+
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [csvText, setCsvText] = useState("Sample Shirt,sample-shirt,SKU-001,BDT,120000,25");
   const [msg, setMsg] = useState<string | null>(null);
@@ -28,7 +34,7 @@ export default function AdminProductsPage() {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [scope, pType, tab]);
 
   async function decide(id: string, decision: "approved" | "rejected") {
     await apiFetch(`/admin/products/${id}/decision`, {
@@ -56,8 +62,10 @@ export default function AdminProductsPage() {
     }
   }
 
+  const label = pType ? `${pType} products` : scope ? `${scope} products` : tab === "bulk" ? "Bulk Import/Export" : "All Products";
+
   return (
-    <RoleSidebarShell roleLabel="Admin" title="All Products & Moderation" eyebrow="Catalog Control" navItems={adminLinks}>
+    <RoleSidebarShell roleLabel="Admin" title={`Products · ${label}`} eyebrow="Catalog Control" navItems={adminLinks}>
       <div className="space-y-6">
         <Card>
           <CardHeader><CardTitle className="text-sm">Bulk CSV Product Import</CardTitle></CardHeader>
@@ -103,5 +111,13 @@ export default function AdminProductsPage() {
         </Card>
       </div>
     </RoleSidebarShell>
+  );
+}
+
+export default function AdminProductsPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading products...</div>}>
+      <AdminProductsInner />
+    </Suspense>
   );
 }
