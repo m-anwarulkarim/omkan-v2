@@ -1,5 +1,15 @@
-import { AdminSectionView } from "@/modules/admin/components/AdminSectionView";
+import { AdminSettingsPanel } from "@/modules/admin/components/AdminSettingsPanel";
 
 export default function AdminClubPointsPage() {
-  return <AdminSectionView title="Club Points" eyebrow="Loyalty Program" description="Configure global and product-level club point earning and wallet conversion rates." />;
+  return (
+    <AdminSettingsPanel
+      title="Club Points Configuration"
+      eyebrow="Loyalty Program"
+      description="Configure points-per-currency conversion rate for customer wallet redemption."
+      fields={[
+        { key: "club_point.points_per_unit", label: "Points per 1.00 Currency Unit", placeholder: "10" },
+        { key: "club_point.expiry_days", label: "Point Expiry (Days)", placeholder: "365" },
+      ]}
+    />
+  );
 }

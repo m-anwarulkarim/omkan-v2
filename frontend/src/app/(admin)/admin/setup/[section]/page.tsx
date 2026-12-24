@@ -1,29 +1,45 @@
+"use client";
+
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { PanelShell } from "@/components/panel-shell";
-import { Card } from "@/components/ui/card";
+import { useParams } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { RoleSidebarShell } from "@/components/layout/RoleSidebarShell";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { adminLinks } from "@/modules/navigation/panels";
 import { setupSections } from "@/modules/setup/sections";
 
 const notes: Record<string, string[]> = {
-  database: ["PostgreSQL runs in a private container network.", "Versioned SQL migrations run before the API starts.", "A backup and restore drill is required before production launch."],
-  cache: ["Redis runs in the private network with authentication.", "Queue workers and cache policy will be added with business modules.", "Rate limits belong at both the edge and application layers."],
-  storage: ["Media keys are recorded in the database.", "Configure S3-compatible object storage before accepting uploads.", "Uploads, access policy and retention require a later implementation."],
-  cdn: ["Public assets can use a separate HTTPS asset domain.", "Point the CDN to object storage and set cache policy at the edge.", "A CDN does not replace capacity planning for dynamic pages."],
-  security: ["Keep signing secrets and database passwords outside source control.", "User accounts, JWT issuing, refresh, roles and permissions will be built with the identity module.", "Audit and idempotency tables are present for future workflows."],
-  integrations: ["External providers will live in isolated adapter modules.", "Each provider needs credentials, retries, idempotency and observability.", "Courier and payment flows remain documented work, not active integrations."],
+  database: ["PostgreSQL 16 runs in a private container network.", "20 versioned SQL migrations run before the API starts.", "Backup and restore drill recommended before production cutover."],
+  cache: ["Redis 7 runs in the private network with password auth.", "Short-TTL HTTP caching active on hot catalog and storefront endpoints.", "Rate limits belong at both edge and application layers."],
+  storage: ["Media asset metadata is recorded in PostgreSQL.", "Configure S3-compatible object storage before accepting public uploads.", "Admin gallery excludes user/seller/rider profile avatars and KYC docs."],
+  cdn: ["Public assets can use a separate HTTPS asset domain.", "Point CDN to object storage with edge cache policy."],
+  security: ["Keep signing secrets and database passwords in .env outside Git.", "JWT + RBAC permission middleware enforces every admin endpoint.", "Audit logs record sensitive configuration and moderation actions."],
+  integrations: ["Payment, SMS, Courier, and Kazi Sourcing adapters live in isolated modules.", "Encrypted credentials and idempotent webhooks protect financial state."],
 };
 
-export function generateStaticParams() { return setupSections.map(({ slug }) => ({ section: slug })); }
-
-export default async function SetupDetail({ params }: { params: Promise<{ section: string }> }) {
-  const { section } = await params;
+export default function SetupDetail() {
+  const { section } = useParams<{ section: string }>();
   const item = setupSections.find(({ slug }) => slug === section);
-  if (!item) notFound();
-  const Icon = item.icon;
-  return <PanelShell eyebrow="ADMIN / SETUP" title={item.title}><Link className="back-link" href="/admin/setup"><ArrowLeft size={16}/> All setup sections</Link>
-    <Card className={`detail-card tone-${item.tone}`}><span className="icon-box"><Icon size={26}/></span><h2>{item.description}</h2><p>This page defines the current foundation and the next implementation boundary.</p></Card>
-    <section className="detail-section"><h2>Current setup</h2><div className="note-list">{notes[section].map((note, index) => <div className="note" key={note}><span>{String(index + 1).padStart(2,"0")}</span><p>{note}</p></div>)}</div></section>
-    <Link className="doc-link" href="/admin/modules">Review module roadmap <ArrowUpRight size={16}/></Link>
-  </PanelShell>;
+
+  return (
+    <RoleSidebarShell roleLabel="Admin" title={item?.title ?? "Platform Setup"} eyebrow="Admin Setup" navItems={adminLinks}>
+      <div className="space-y-4">
+        <Button variant="outline" size="sm" asChild>
+          <Link href="/admin/setup" className="inline-flex items-center gap-1.5"><ArrowLeft size={14} /> All Setup Sections</Link>
+        </Button>
+        <Card>
+          <CardHeader><CardTitle className="text-base">{item?.description ?? "Configuration"}</CardTitle></CardHeader>
+          <CardContent className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
+            {(notes[section ?? ""] ?? []).map((n, i) => (
+              <div key={n} className="rounded-lg border p-3">
+                <span className="mr-2 font-bold text-emerald-600">{String(i + 1).padStart(2, "0")}</span>
+                {n}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    </RoleSidebarShell>
+  );
 }

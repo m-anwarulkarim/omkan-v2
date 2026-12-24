@@ -1,5 +1,15 @@
-import { AdminSectionView } from "@/modules/admin/components/AdminSectionView";
+import { AdminSettingsPanel } from "@/modules/admin/components/AdminSettingsPanel";
 
 export default function AdminShippingPage() {
-  return <AdminSectionView title="Shipping Modes & Geography" eyebrow="Logistics & Shipping" description="Configure Flat, Product-wise, Area-wise, and Carrier-wise shipping modes, pickup points, box sizes, and geo zones." />;
+  return (
+    <AdminSettingsPanel
+      title="Shipping Modes & Rates"
+      eyebrow="Logistics & Shipping"
+      description="Configure active shipping mode (flat_rate, product_wise_shipping, area_wise_shipping, carrier_wise_shipping) and flat rate cost."
+      fields={[
+        { key: "shipping_type", label: "Active Shipping Mode", placeholder: "product_wise_shipping" },
+        { key: "shipping.flat_rate_minor", label: "Flat Rate Cost (Minor Units)", placeholder: "6000" },
+      ]}
+    />
+  );
 }
