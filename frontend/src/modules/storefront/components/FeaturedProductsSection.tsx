@@ -5,6 +5,8 @@ export interface ProductCardItem {
   id: string;
   name: string;
   slug: string;
+  price_minor?: number;
+  currency?: string;
 }
 
 export function FeaturedProductsSection({ products }: { products: ProductCardItem[] }) {
