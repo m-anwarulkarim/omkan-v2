@@ -16,6 +16,7 @@ import (
 type Handler struct {
 	DB            *sql.DB
 	WebhookSecret string
+	BaseURL       string
 }
 
 // PublicMethods lists enabled payment methods for storefront checkout.
@@ -87,8 +88,9 @@ func (h Handler) InitiateAttempt(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	var methodID, provider string
-	err = tx.QueryRowContext(req.Context(), `SELECT id::text,provider FROM payments.methods WHERE code=$1 AND is_enabled FOR SHARE`, code).
-		Scan(&methodID, &provider)
+	var settingsRaw []byte
+	err = tx.QueryRowContext(req.Context(), `SELECT id::text,provider,settings FROM payments.methods WHERE code=$1 AND is_enabled FOR SHARE`, code).
+		Scan(&methodID, &provider, &settingsRaw)
 	if errors.Is(err, sql.ErrNoRows) {
 		httpx.Error(w, 409, "payment method is not enabled")
 		return
@@ -121,16 +123,42 @@ func (h Handler) InitiateAttempt(w http.ResponseWriter, req *http.Request) {
 		unavailable(w)
 		return
 	}
-	httpx.Write(w, 201, map[string]any{
-		"success": true,
-		"data": map[string]any{
-			"intent_id":    intentID,
-			"attempt_id":   attemptID,
-			"provider":     provider,
-			"amount_minor": grandTotal,
-			"currency":     groupCurrency,
-		},
-	})
+
+	result := map[string]any{
+		"intent_id":    intentID,
+		"attempt_id":   attemptID,
+		"provider":     provider,
+		"amount_minor": grandTotal,
+		"currency":     groupCurrency,
+	}
+	if gw, ok := GetGateway(provider); ok {
+		var settings map[string]any
+		if len(settingsRaw) > 0 {
+			_ = json.Unmarshal(settingsRaw, &settings)
+		}
+		if settings == nil {
+			settings = map[string]any{}
+		}
+		sess, gwErr := gw.CreateSession(req.Context(), settings, SessionRequest{
+			AttemptID:   attemptID,
+			AmountMinor: grandTotal,
+			Currency:    groupCurrency,
+			OrderRef:    input.OrderGroupID,
+			CustomerID:  user.ID,
+			CallbackURL: h.BaseURL + "/api/v1/payments/webhooks/" + provider,
+			SuccessURL:  h.BaseURL + "/checkout/success?attempt=" + attemptID,
+			FailURL:     h.BaseURL + "/checkout/fail?attempt=" + attemptID,
+			CancelURL:   h.BaseURL + "/checkout/cancel?attempt=" + attemptID,
+		})
+		if gwErr != nil {
+			httpx.Error(w, 502, "payment gateway error")
+			return
+		}
+		result["redirect_url"] = sess.RedirectURL
+		result["provider_session_id"] = sess.ProviderSessionID
+	}
+
+	httpx.Write(w, 201, map[string]any{"success": true, "data": result})
 }
 
 // SubmitOfflineProof attaches a manual payment receipt to a pending intent.
@@ -185,22 +213,75 @@ func (h Handler) Webhook(w http.ResponseWriter, req *http.Request) {
 		httpx.Error(w, 400, "invalid webhook payload")
 		return
 	}
-	if !VerifyHMACSHA256(h.WebhookSecret, raw, req.Header.Get("X-Webhook-Signature")) {
-		httpx.Error(w, 401, "invalid webhook signature")
-		return
-	}
+
 	var input struct {
-		EventID           string `json:"event_id"`
-		EventType         string `json:"event_type"`
-		AttemptID         string `json:"attempt_id"`
-		ProviderReference string `json:"provider_reference"`
-		AmountMinor       int64  `json:"amount_minor"`
-		Currency          string `json:"currency"`
+		EventID           string
+		EventType         string
+		AttemptID         string
+		ProviderReference string
+		AmountMinor       int64
+		Currency          string
 	}
-	if json.Unmarshal(raw, &input) != nil || strings.TrimSpace(input.EventID) == "" || !httpx.ValidUUID(input.AttemptID) || input.AmountMinor <= 0 {
+
+	if gw, ok := GetGateway(provider); ok {
+		var settingsRaw []byte
+		_ = h.DB.QueryRowContext(req.Context(), `SELECT settings FROM payments.methods WHERE provider=$1 AND is_enabled LIMIT 1`, provider).Scan(&settingsRaw)
+		var settings map[string]any
+		if len(settingsRaw) > 0 {
+			_ = json.Unmarshal(settingsRaw, &settings)
+		}
+		if settings == nil {
+			settings = map[string]any{}
+		}
+		hdrs := map[string]string{}
+		for k := range req.Header {
+			hdrs[strings.ToLower(k)] = req.Header.Get(k)
+		}
+		evt, gwErr := gw.VerifyCallback(req.Context(), settings, raw, hdrs)
+		if gwErr != nil {
+			httpx.Error(w, 400, "callback verification failed")
+			return
+		}
+		if !evt.IsSuccess {
+			httpx.Write(w, 200, map[string]any{"success": true, "status": "not_captured"})
+			return
+		}
+		input.EventID = evt.EventID
+		input.EventType = evt.EventType
+		input.AttemptID = evt.AttemptID
+		input.ProviderReference = evt.ProviderReference
+		input.AmountMinor = evt.AmountMinor
+		input.Currency = evt.Currency
+	} else {
+		if !VerifyHMACSHA256(h.WebhookSecret, raw, req.Header.Get("X-Webhook-Signature")) {
+			httpx.Error(w, 401, "invalid webhook signature")
+			return
+		}
+		var generic struct {
+			EventID           string `json:"event_id"`
+			EventType         string `json:"event_type"`
+			AttemptID         string `json:"attempt_id"`
+			ProviderReference string `json:"provider_reference"`
+			AmountMinor       int64  `json:"amount_minor"`
+			Currency          string `json:"currency"`
+		}
+		if json.Unmarshal(raw, &generic) != nil || strings.TrimSpace(generic.EventID) == "" || !httpx.ValidUUID(generic.AttemptID) || generic.AmountMinor <= 0 {
+			httpx.Error(w, 400, "invalid webhook event fields")
+			return
+		}
+		input.EventID = generic.EventID
+		input.EventType = generic.EventType
+		input.AttemptID = generic.AttemptID
+		input.ProviderReference = generic.ProviderReference
+		input.AmountMinor = generic.AmountMinor
+		input.Currency = generic.Currency
+	}
+
+	if strings.TrimSpace(input.EventID) == "" || strings.TrimSpace(input.AttemptID) == "" || input.AmountMinor <= 0 {
 		httpx.Error(w, 400, "invalid webhook event fields")
 		return
 	}
+
 	tx, err := h.DB.BeginTx(req.Context(), nil)
 	if err != nil {
 		unavailable(w)

@@ -1,13 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { RoleSidebarShell } from "@/components/layout/RoleSidebarShell";
+import { DataLoadError } from "@/components/feedback/data-load-error";
+import { DataLoading } from "@/components/feedback/data-loading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
+import { useApiFetch } from "@/lib/hooks/use-api-fetch";
 import { riderLinks } from "@/modules/navigation/panels";
 
 interface RiderJob {
@@ -27,24 +30,16 @@ export function RiderDeliveryList({
   statusFilter: string;
   emptyText: string;
 }) {
-  const [jobs, setJobs] = useState<RiderJob[]>([]);
   const [msg, setMsg] = useState<string | null>(null);
-
-  const load = useCallback(() => {
-    const qs = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : "";
-    apiFetch<RiderJob[]>(`/rider/jobs${qs}`).then((r) => setJobs(r.data ?? [])).catch(() => {});
-  }, [statusFilter]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const qs = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : "";
+  const { data: jobs, isLoading, error, refetch } = useApiFetch<RiderJob[]>(`/rider/jobs${qs}`);
 
   async function act(jobId: string, action: "accept" | "pickup" | "on-the-way" | "deliver") {
     setMsg(null);
     try {
       await apiFetch(`/rider/jobs/${jobId}/${action}`, { method: "POST" });
       setMsg(`Delivery status updated (${action}).`);
-      load();
+      refetch();
     } catch (err) {
       setMsg(err instanceof Error ? err.message : "Action failed");
     }
@@ -56,6 +51,11 @@ export function RiderDeliveryList({
         {msg && <Alert><AlertDescription>{msg}</AlertDescription></Alert>}
         <Card>
           <CardContent className="p-0">
+            {isLoading ? (
+              <DataLoading rows={5} columns={5} />
+            ) : error ? (
+              <DataLoadError message={error} onRetry={refetch} />
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -67,7 +67,7 @@ export function RiderDeliveryList({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {jobs.length === 0 ? (
+                {!jobs || jobs.length === 0 ? (
                   <TableRow><TableCell colSpan={5} className="py-8 text-center text-xs text-muted-foreground">{emptyText}</TableCell></TableRow>
                 ) : (
                   jobs.map((j) => (
@@ -87,6 +87,7 @@ export function RiderDeliveryList({
                 )}
               </TableBody>
             </Table>
+            )}
           </CardContent>
         </Card>
       </div>

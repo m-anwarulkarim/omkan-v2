@@ -1,13 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { RoleSidebarShell } from "@/components/layout/RoleSidebarShell";
+import { DataLoadError } from "@/components/feedback/data-load-error";
+import { DataLoading } from "@/components/feedback/data-loading";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
+import { useApiFetch } from "@/lib/hooks/use-api-fetch";
 import { sellerLinks } from "@/modules/navigation/panels";
 
 interface SellerProduct {
@@ -28,34 +32,47 @@ export function SellerProductList({
   createHref: string;
   createLabel: string;
 }) {
-  const [products, setProducts] = useState<SellerProduct[]>([]);
-
-  const load = useCallback(() => {
-    apiFetch<SellerProduct[]>("/seller/products").then((r) => setProducts(r.data ?? [])).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    load();
-  }, [load]);
+  const { data: products, isLoading, error, refetch } = useApiFetch<SellerProduct[]>("/seller/products");
+  const [actionError, setActionError] = useState<string | null>(null);
 
   async function submitProduct(id: string) {
-    await apiFetch(`/seller/products/${id}/submit`, { method: "POST" }).catch(() => {});
-    load();
+    setActionError(null);
+    try {
+      await apiFetch(`/seller/products/${id}/submit`, { method: "POST" });
+      refetch();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to submit product");
+    }
   }
 
   async function deleteProduct(id: string) {
-    await apiFetch(`/seller/products/${id}`, { method: "DELETE" }).catch(() => {});
-    load();
+    setActionError(null);
+    try {
+      await apiFetch(`/seller/products/${id}`, { method: "DELETE" });
+      refetch();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to delete product");
+    }
   }
 
   return (
     <RoleSidebarShell roleLabel="Seller" title={title} eyebrow={eyebrow} navItems={sellerLinks}>
       <div className="space-y-4">
+        {actionError && (
+          <Alert variant="destructive">
+            <AlertDescription>{actionError}</AlertDescription>
+          </Alert>
+        )}
         <div className="flex justify-end">
           <Button asChild><Link href={createHref}>{createLabel}</Link></Button>
         </div>
         <Card>
           <CardContent className="p-0">
+            {isLoading ? (
+              <DataLoading rows={5} columns={4} />
+            ) : error ? (
+              <DataLoadError message={error} onRetry={refetch} />
+            ) : (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -66,7 +83,7 @@ export function SellerProductList({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {products.length === 0 ? (
+                {!products || products.length === 0 ? (
                   <TableRow><TableCell colSpan={4} className="py-8 text-center text-xs text-muted-foreground">No products yet.</TableCell></TableRow>
                 ) : (
                   products.map((p) => (
@@ -85,6 +102,7 @@ export function SellerProductList({
                 )}
               </TableBody>
             </Table>
+            )}
           </CardContent>
         </Card>
       </div>

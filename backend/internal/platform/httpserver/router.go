@@ -23,6 +23,7 @@ import (
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/marketing"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/media"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/orders"
+	"github.com/kaz2cu/omkan-v2/backend/internal/modules/notifications"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/payments"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/refunds"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/riders"
@@ -149,13 +150,14 @@ func Router(deps Dependencies) http.Handler {
 			checkoutAPI := checkout.Handler{DB: sqlDB}
 			addressAPI := addresses.Handler{DB: sqlDB}
 			shippingAPI := shipping.Handler{DB: sqlDB}
-			paymentAPI := payments.Handler{DB: sqlDB, WebhookSecret: deps.OTPSecret}
+			paymentAPI := payments.Handler{DB: sqlDB, WebhookSecret: deps.OTPSecret, BaseURL: deps.PublicAppURL}
 			loyaltyAPI := loyalty.Handler{DB: sqlDB}
 			refundAPI := refunds.Handler{DB: sqlDB}
 			sellerAPI := sellers.Handler{DB: sqlDB}
 			mediaAPI := media.Handler{DB: sqlDB}
 			marketingAPI := marketing.Handler{DB: sqlDB}
 			supportAPI := support.Handler{DB: sqlDB}
+			notifAPI := notifications.Handler{DB: sqlDB}
 			courierAPI := couriers.Handler{DB: sqlDB, Steadfast: couriers.NewSteadfastClient(deps.SteadfastAPIKey, deps.SteadfastSecretKey)}
 			r.With(identity.RequireRoles(deps.Identity)).Post("/api/v1/media/assets", mediaAPI.RegisterAsset)
 			r.Get("/api/v1/marketing/storefront", cache.CachedJSON(deps.Cache, "marketing:storefront", 30*time.Second, marketingAPI.Storefront))
@@ -204,7 +206,10 @@ func Router(deps Dependencies) http.Handler {
 				route.Get("/tickets", supportAPI.ListTickets)
 				route.Post("/tickets", supportAPI.CreateTicket)
 				route.Post("/tickets/{id}/replies", supportAPI.ReplyTicket)
-				route.Get("/notifications", supportAPI.Notifications)
+				route.Get("/notifications", notifAPI.List)
+				route.Post("/notifications/{id}/read", notifAPI.MarkRead)
+				route.Post("/notifications/read-all", notifAPI.MarkAllRead)
+				route.Get("/notifications/unread-count", notifAPI.UnreadCount)
 				route.Get("/affiliate", extAPI.AffiliateOverview)
 				route.Post("/affiliate/withdraw", extAPI.AffiliateWithdraw)
 				route.Post("/auctions/{id}/bid", extAPI.PlaceAuctionBid)
@@ -344,6 +349,11 @@ func Router(deps Dependencies) http.Handler {
 				route.With(identity.RequirePermission(sqlDB, "admin.payments.manage")).Get("/payments/methods", adminPanels.ListPaymentMethods)
 				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Get("/settings", adminPanels.ListSettings)
 				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Patch("/settings", adminPanels.UpdateSetting)
+				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Get("/notifications/types", notifAPI.AdminListTypes)
+				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Patch("/notifications/types/{id}", notifAPI.AdminToggleType)
+				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Get("/notifications/templates", notifAPI.AdminListTemplates)
+				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Put("/notifications/templates/{id}", notifAPI.AdminUpdateTemplate)
+				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Post("/notifications/broadcast", notifAPI.AdminBroadcast)
 			})
 		}
 	}
