@@ -9,8 +9,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, setAccessToken } from "@/lib/api";
 import type { AuthContextValue, AuthUser } from "./types";
+
+interface SessionResponse {
+  access_token: string;
+  expires_in: number;
+  user: AuthUser;
+}
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -18,27 +24,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchMe = useCallback(async () => {
-    try {
-      const res = await apiFetch<AuthUser>("/auth/me");
-      setUser(res.data);
-    } catch {
-      setUser(null);
-    }
+  useEffect(() => {
+    // No access token survives a reload (it is kept in memory only), so
+    // mint a fresh one from the httpOnly refresh cookie before anything
+    // else can call an authenticated endpoint.
+    (async () => {
+      try {
+        const res = await apiFetch<SessionResponse>("/auth/refresh", { method: "POST" });
+        setAccessToken(res.data.access_token);
+        setUser(res.data.user);
+      } catch {
+        setAccessToken(null);
+        setUser(null);
+      } finally {
+        setIsLoading(false);
+      }
+    })();
   }, []);
 
-  useEffect(() => {
-    fetchMe().finally(() => setIsLoading(false));
-  }, [fetchMe]);
-
   const login = useCallback(async (email: string, password: string) => {
-    await apiFetch("/auth/login", {
+    const res = await apiFetch<SessionResponse>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
-    const res = await apiFetch<AuthUser>("/auth/me");
-    setUser(res.data);
-    return res.data;
+    setAccessToken(res.data.access_token);
+    setUser(res.data.user);
+    return res.data.user;
   }, []);
 
   const logout = useCallback(async () => {
@@ -47,17 +58,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // proceed even if the server call fails
     }
+    setAccessToken(null);
     setUser(null);
   }, []);
 
   const refresh = useCallback(async () => {
     try {
-      await apiFetch("/auth/refresh", { method: "POST" });
-      await fetchMe();
+      const res = await apiFetch<SessionResponse>("/auth/refresh", { method: "POST" });
+      setAccessToken(res.data.access_token);
+      setUser(res.data.user);
     } catch {
+      setAccessToken(null);
       setUser(null);
     }
-  }, [fetchMe]);
+  }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
