@@ -3,139 +3,164 @@
 import { useEffect, useState } from "react";
 import { StoreFooter } from "@/components/layout/StoreFooter";
 import { StoreHeader } from "@/components/layout/StoreHeader";
+import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/api";
-import { AuctionSection } from "@/modules/storefront/components/AuctionSection";
-import { CategoryGridSection, type CategoryItem } from "@/modules/storefront/components/CategoryGridSection";
-import { ClassifiedSection, type ClassifiedCardItem } from "@/modules/storefront/components/ClassifiedSection";
+import type { StorefrontData } from "@/modules/storefront/types";
+import { settingEnabled } from "@/modules/storefront/types";
+import { BannerSection } from "@/modules/storefront/components/BannerSection";
+import { CategoryGridSection } from "@/modules/storefront/components/CategoryGridSection";
+import { CategoryWiseSection } from "@/modules/storefront/components/CategoryWiseSection";
+import { ClassifiedSection } from "@/modules/storefront/components/ClassifiedSection";
 import { CouponsSection } from "@/modules/storefront/components/CouponsSection";
-import { FeaturedProductsSection, type ProductCardItem } from "@/modules/storefront/components/FeaturedProductsSection";
-import { FlashDealsSection, type FlashDealItem } from "@/modules/storefront/components/FlashDealsSection";
+import { FlashDealsSection } from "@/modules/storefront/components/FlashDealsSection";
 import { HeroSection } from "@/modules/storefront/components/HeroSection";
-import { PreorderSection, type PreorderCardItem } from "@/modules/storefront/components/PreorderSection";
 import { ProductShelfSection } from "@/modules/storefront/components/ProductShelfSection";
-import { PromoBannerSection } from "@/modules/storefront/components/PromoBannerSection";
-import { TodaysDealSection } from "@/modules/storefront/components/TodaysDealSection";
-import { TopBrandsSection, type BrandCardItem } from "@/modules/storefront/components/TopBrandsSection";
+import { TopBrandsSection } from "@/modules/storefront/components/TopBrandsSection";
 import { TopSellersSection } from "@/modules/storefront/components/TopSellersSection";
-import { WorkspacesSection } from "@/modules/storefront/components/WorkspacesSection";
 
 export default function HomePage() {
-  const [categories, setCategories] = useState<CategoryItem[]>([]);
-  const [brands, setBrands] = useState<BrandCardItem[]>([]);
-  const [products, setProducts] = useState<ProductCardItem[]>([]);
-  const [deals, setDeals] = useState<FlashDealItem[]>([]);
-  const [preorders, setPreorders] = useState<PreorderCardItem[]>([]);
-  const [classifieds, setClassifieds] = useState<ClassifiedCardItem[]>([]);
+  const [data, setData] = useState<StorefrontData | null>(null);
 
   useEffect(() => {
-    apiFetch<CategoryItem[]>("/catalog/categories").then((r) => setCategories(r.data ?? [])).catch(() => {});
-    apiFetch<BrandCardItem[]>("/catalog/brands").then((r) => setBrands(r.data ?? [])).catch(() => {});
-    apiFetch<ProductCardItem[]>("/catalog/products").then((r) => setProducts(r.data ?? [])).catch(() => {});
-    apiFetch<{ flash_deals: FlashDealItem[] }>("/marketing/storefront")
-      .then((r) => setDeals(r.data?.flash_deals ?? []))
+    apiFetch<StorefrontData>("/storefront/home")
+      .then((r) => setData(r.data))
       .catch(() => {});
-    apiFetch<PreorderCardItem[]>("/catalog/preorders").then((r) => setPreorders(r.data ?? [])).catch(() => {});
-    apiFetch<ClassifiedCardItem[]>("/catalog/classified").then((r) => setClassifieds(r.data ?? [])).catch(() => {});
   }, []);
+
+  if (!data) {
+    return (
+      <>
+        <StoreHeader />
+        <main className="mx-auto max-w-7xl space-y-8 px-4 py-8">
+          <Skeleton className="h-[390px] w-full rounded-2xl" />
+          <div className="grid grid-cols-4 gap-4 sm:grid-cols-8">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <Skeleton key={i} className="h-24 rounded-xl" />
+            ))}
+          </div>
+          <Skeleton className="h-64 w-full rounded-2xl" />
+        </main>
+        <StoreFooter />
+      </>
+    );
+  }
+
+  const s = data.settings;
 
   return (
     <>
       <StoreHeader />
-      <main className="mx-auto max-w-7xl space-y-12 px-4 py-8">
-        {/* 1. Hero / Sliders */}
-        <HeroSection categories={categories} />
-
-        {/* 2. Flash Deals */}
-        <FlashDealsSection deals={deals} />
-
-        {/* 3. Today's Deal */}
-        <TodaysDealSection products={products} />
-
-        {/* 4. Featured Categories */}
-        <CategoryGridSection categories={categories} />
-
-        {/* 5. Promotional Banner 1 */}
-        <PromoBannerSection
-          eyebrow="Global Sourcing"
-          title="Search Local & International Products Together"
-          description="Use smart text, voice, or image search to discover in-stock items and direct global sourcing."
-          ctaLabel="Try Smart Search"
-          ctaHref="/search"
+      <main className="mx-auto max-w-7xl space-y-10 px-4 py-6">
+        <HeroSection
+          sliders={data.slider_images}
+          categories={data.featured_categories ?? []}
+          bgColor={s.slider_section_bg_color}
         />
 
-        {/* 6. Featured Products */}
-        <FeaturedProductsSection products={products} />
+        {settingEnabled(s, "enable_featured_categories") && (data.featured_categories?.length ?? 0) > 0 && (
+          <CategoryGridSection categories={data.featured_categories!} />
+        )}
 
-        {/* 7. Featured Preorder Products */}
-        <PreorderSection title="Featured Preorder Products" items={preorders} />
+        {settingEnabled(s, "enable_flash_deal") && data.flash_deal && (
+          <FlashDealsSection deal={data.flash_deal} bgColor={s.flash_deal_bg_color} />
+        )}
 
-        {/* 8. Promotional Banner 2 */}
-        <PromoBannerSection
-          eyebrow="Seasonal Campaign"
-          title="Save Big on Best Selling Essentials"
-          description="Explore curated collections with fast UK & BD delivery."
-          ctaLabel="Shop Best Sellers"
-          ctaHref="/best-selling"
-          gradient="from-indigo-900 via-slate-900 to-violet-900"
-        />
+        {settingEnabled(s, "enable_todays_deal") && data.todays_deal_products.length > 0 && (
+          <ProductShelfSection
+            title="Today's Deal"
+            icon="flame"
+            products={data.todays_deal_products}
+            bgColor={s.todays_deal_section_bg_color}
+            viewAllHref="/todays-deal"
+          />
+        )}
 
-        {/* 9. Best Selling Products */}
-        <ProductShelfSection
-          title="Best Selling Products"
-          subtitle="Top-ordered products across our marketplace."
-          viewAllHref="/best-selling"
-          products={products}
-          emptyText="Best-selling products will appear here once orders come in."
-        />
+        <BannerSection banners={data.banners["banner_2"] ?? []} columns={2} />
 
-        {/* 10. New Products */}
-        <ProductShelfSection
-          title="New Products"
-          subtitle="Fresh arrivals just added by Omkan & verified sellers."
-          viewAllHref="/products"
-          products={products}
-          emptyText="New arrivals will appear here once published."
-        />
+        {settingEnabled(s, "enable_featured_products") && data.featured_products.length > 0 && (
+          <ProductShelfSection
+            title="Featured Products"
+            icon="sparkles"
+            products={data.featured_products}
+            viewAllHref="/featured"
+          />
+        )}
 
-        {/* 11. Promotional Banner 3 */}
-        <PromoBannerSection
-          eyebrow="Direct Store"
-          title="In-House Fulfilled Quality Guarantee"
-          description="Quality-checked items shipped directly from our fulfillment hub."
-          ctaLabel="Explore In-House"
-          ctaHref="/inhouse"
-          gradient="from-emerald-900 via-teal-900 to-slate-900"
-        />
+        {settingEnabled(s, "enable_preorder_banner_1") && (
+          <BannerSection banners={data.banners["preorder_banner_1"] ?? []} columns={1} />
+        )}
 
-        {/* 12. Auction Products */}
-        <AuctionSection />
+        {settingEnabled(s, "enable_preorder_featured_products") && data.preorder_products.length > 0 && (
+          <ProductShelfSection
+            title="Preorder Products"
+            icon="clock"
+            products={data.preorder_products}
+            viewAllHref="/preorders"
+          />
+        )}
 
-        {/* 13. Coupons Section */}
-        <CouponsSection />
+        <BannerSection banners={data.banners["banner_3"] ?? []} columns={3} />
 
-        {/* 14. Category-wise Products */}
-        <ProductShelfSection
-          title="Category-wise Products"
-          subtitle="Browse popular picks grouped from featured categories."
-          viewAllHref="/categories"
-          products={products}
-          emptyText="Category-wise product highlights will appear here once categorized."
-        />
+        {settingEnabled(s, "enable_best_selling_products") && data.best_selling_products.length > 0 && (
+          <ProductShelfSection
+            title="Best Selling"
+            icon="trending-up"
+            products={data.best_selling_products}
+            viewAllHref="/best-selling"
+          />
+        )}
 
-        {/* 15. Newest Preorder Products */}
-        <PreorderSection title="Newest Preorder Products" items={preorders} />
+        {settingEnabled(s, "enable_new_products") && data.new_products.length > 0 && (
+          <ProductShelfSection
+            title="New Arrivals"
+            icon="package"
+            products={data.new_products}
+            viewAllHref="/products?sort=newest"
+          />
+        )}
 
-        {/* 16. Classified Products */}
-        <ClassifiedSection items={classifieds} />
+        <BannerSection banners={data.banners["banner_4"] ?? []} columns={2} />
 
-        {/* 17. Top Sellers */}
-        <TopSellersSection />
+        {settingEnabled(s, "enable_auction_products") && data.auction_products.length > 0 && (
+          <ProductShelfSection
+            title="Auction Products"
+            icon="gavel"
+            products={data.auction_products}
+            viewAllHref="/auctions"
+          />
+        )}
 
-        {/* 18. Top Brands */}
-        <TopBrandsSection brands={brands} />
+        {(settingEnabled(s, "enable_coupon_section") || settingEnabled(s, "coupon_system")) && (data.coupons?.length ?? 0) > 0 && (
+          <CouponsSection
+            coupons={data.coupons!}
+            bgColor={s.cupon_background_color}
+            title={s.cupon_title}
+            subtitle={s.cupon_subtitle}
+          />
+        )}
 
-        {/* 19. Role Workspaces */}
-        <WorkspacesSection />
+        {settingEnabled(s, "enable_category_wise_products_section") && data.category_wise_products.length > 0 && (
+          <CategoryWiseSection categories={data.category_wise_products} />
+        )}
+
+        <BannerSection banners={data.banners["banner_5"] ?? []} columns={1} />
+
+        {settingEnabled(s, "enable_classified_products_sections") && data.classified_products.length > 0 && (
+          <ClassifiedSection
+            items={data.classified_products}
+            bannerUrl={s.classified_banner_image_small}
+          />
+        )}
+
+        {settingEnabled(s, "enable_top_sellers_section") && data.top_sellers.length > 0 && (
+          <TopSellersSection sellers={data.top_sellers} />
+        )}
+
+        {settingEnabled(s, "enable_top_brands_section") && data.top_brands.length > 0 && (
+          <TopBrandsSection brands={data.top_brands} />
+        )}
+
+        <BannerSection banners={data.banners["banner_6"] ?? []} columns={3} />
       </main>
       <StoreFooter />
     </>

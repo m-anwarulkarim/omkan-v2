@@ -8,6 +8,7 @@ import type { UserRole } from "./types";
 
 interface AuthGuardProps {
   allowedRoles?: UserRole[];
+  loginPath?: string;
   children: ReactNode;
 }
 
@@ -23,7 +24,7 @@ function AuthGuardSkeleton() {
   );
 }
 
-export function AuthGuard({ allowedRoles, children }: AuthGuardProps) {
+export function AuthGuard({ allowedRoles, loginPath = "/login", children }: AuthGuardProps) {
   const { user, isLoading, isAuthenticated } = useAuth();
   const router = useRouter();
 
@@ -31,7 +32,7 @@ export function AuthGuard({ allowedRoles, children }: AuthGuardProps) {
     if (isLoading) return;
 
     if (!isAuthenticated) {
-      router.replace("/login");
+      router.replace(loginPath);
       return;
     }
 

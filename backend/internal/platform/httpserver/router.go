@@ -22,13 +22,14 @@ import (
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/loyalty"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/marketing"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/media"
-	"github.com/kaz2cu/omkan-v2/backend/internal/modules/orders"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/notifications"
+	"github.com/kaz2cu/omkan-v2/backend/internal/modules/orders"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/payments"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/refunds"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/riders"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/sellers"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/shipping"
+	"github.com/kaz2cu/omkan-v2/backend/internal/modules/storefront"
 	"github.com/kaz2cu/omkan-v2/backend/internal/modules/support"
 	"github.com/kaz2cu/omkan-v2/backend/internal/platform/cache"
 	mailtransport "github.com/kaz2cu/omkan-v2/backend/internal/platform/mail"
@@ -159,7 +160,9 @@ func Router(deps Dependencies) http.Handler {
 			supportAPI := support.Handler{DB: sqlDB}
 			notifAPI := notifications.Handler{DB: sqlDB}
 			courierAPI := couriers.Handler{DB: sqlDB, Steadfast: couriers.NewSteadfastClient(deps.SteadfastAPIKey, deps.SteadfastSecretKey)}
+			storefrontAPI := storefront.Handler{DB: sqlDB}
 			r.With(identity.RequireRoles(deps.Identity)).Post("/api/v1/media/assets", mediaAPI.RegisterAsset)
+			r.Get("/api/v1/storefront/home", cache.CachedJSON(deps.Cache, "storefront:home", 30*time.Second, storefrontAPI.Home))
 			r.Get("/api/v1/marketing/storefront", cache.CachedJSON(deps.Cache, "marketing:storefront", 30*time.Second, marketingAPI.Storefront))
 			r.Post("/api/v1/marketing/newsletter", marketingAPI.SubscribeNewsletter)
 			r.Get("/api/v1/payments/methods", cache.CachedJSON(deps.Cache, "payments:methods", 60*time.Second, paymentAPI.PublicMethods))
@@ -349,6 +352,8 @@ func Router(deps Dependencies) http.Handler {
 				route.With(identity.RequirePermission(sqlDB, "admin.payments.manage")).Get("/payments/methods", adminPanels.ListPaymentMethods)
 				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Get("/settings", adminPanels.ListSettings)
 				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Patch("/settings", adminPanels.UpdateSetting)
+				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Get("/storefront/settings", storefrontAPI.AdminGetHomeSettings)
+				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Patch("/storefront/settings", storefrontAPI.AdminUpdateHomeSettings)
 				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Get("/notifications/types", notifAPI.AdminListTypes)
 				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Patch("/notifications/types/{id}", notifAPI.AdminToggleType)
 				route.With(identity.RequirePermission(sqlDB, "admin.settings.manage")).Get("/notifications/templates", notifAPI.AdminListTemplates)

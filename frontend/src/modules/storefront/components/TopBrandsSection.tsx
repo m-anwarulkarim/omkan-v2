@@ -1,43 +1,75 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { useRef } from "react";
+import { ArrowRight, ChevronLeft, ChevronRight, Tags } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import type { BrandCard } from "@/modules/storefront/types";
+import { assetUrl } from "@/modules/storefront/types";
 
-export interface BrandCardItem {
-  id: string;
-  name: string;
-  slug: string;
-}
+export function TopBrandsSection({ brands }: { brands: BrandCard[] }) {
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-export function TopBrandsSection({ brands }: { brands: BrandCardItem[] }) {
+  function scroll(dir: number) {
+    scrollRef.current?.scrollBy({ left: dir * 180, behavior: "smooth" });
+  }
+
+  if (brands.length === 0) return null;
+
   return (
-    <section className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">Top Brands</h2>
-          <p className="text-xs text-muted-foreground">Shop authentic products from leading brands.</p>
+    <section>
+      <div className="mb-4 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Tags className="h-5 w-5 text-emerald-600" />
+          <h2 className="text-lg font-bold">Top Brands</h2>
         </div>
-        <Button variant="outline" size="sm" asChild>
-          <Link href="/brands" className="inline-flex items-center gap-1">All Brands <ArrowRight size={14} /></Link>
-        </Button>
-      </div>
-      {brands.length === 0 ? (
-        <Card><CardContent className="py-8 text-center text-xs text-muted-foreground">Featured brands will appear here once added.</CardContent></Card>
-      ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {brands.slice(0, 12).map((b) => (
-            <Link key={b.id} href={`/products?brand=${encodeURIComponent(b.slug)}`}>
-              <Card className="transition hover:border-emerald-500">
-                <CardContent className="truncate py-4 text-center text-sm font-semibold">
-                  {b.name}
-                </CardContent>
-              </Card>
+        <div className="flex items-center gap-2">
+          <div className="flex gap-1">
+            <button
+              type="button"
+              onClick={() => scroll(-1)}
+              className="rounded-full border p-1.5 transition hover:bg-muted"
+              aria-label="Scroll left"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              onClick={() => scroll(1)}
+              className="rounded-full border p-1.5 transition hover:bg-muted"
+              aria-label="Scroll right"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/brands" className="inline-flex items-center gap-1 text-xs">
+              All Brands <ArrowRight size={14} />
             </Link>
-          ))}
+          </Button>
         </div>
-      )}
+      </div>
+      <div ref={scrollRef} className="flex gap-4 overflow-x-auto pb-2 scrollbar-none">
+        {brands.map((b) => (
+          <Link
+            key={b.id}
+            href={`/products?brand=${encodeURIComponent(b.slug)}`}
+            className="flex w-[140px] shrink-0 flex-col items-center justify-center gap-2 rounded-xl border bg-card p-4 text-center transition hover:shadow-md"
+          >
+            <div className="flex h-16 w-full items-center justify-center overflow-hidden">
+              {b.logo_url ? (
+                <img
+                  src={assetUrl(b.logo_url) ?? ""}
+                  alt={b.name}
+                  className="max-h-16 max-w-full object-contain"
+                />
+              ) : (
+                <span className="line-clamp-2 text-sm font-semibold">{b.name}</span>
+              )}
+            </div>
+          </Link>
+        ))}
+      </div>
     </section>
   );
 }
