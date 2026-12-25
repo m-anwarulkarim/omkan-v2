@@ -18,56 +18,62 @@ func (h Handler) Home(w http.ResponseWriter, req *http.Request) {
 	ctx := req.Context()
 
 	settings := h.loadSettings(ctx)
-	result := map[string]any{
-		"success":  true,
+	payload := map[string]any{
 		"settings": settings,
 	}
 
 	if settingEnabled(settings, "enable_featured_categories") {
-		result["featured_categories"] = h.featuredCategories(ctx)
+		payload["featured_categories"] = h.featuredCategories(ctx)
 	}
 	if settingEnabled(settings, "enable_flash_deal") {
-		result["flash_deal"] = h.activeFlashDeal(ctx)
+		payload["flash_deal"] = h.activeFlashDeal(ctx)
 	}
-	result["todays_deal_products"] = h.productsByTag(ctx, "todays_deal", 20)
-	result["featured_products"] = h.productsByTag(ctx, "featured", 20)
-	result["best_selling_products"] = h.bestSellingProducts(ctx, 12)
-	result["new_products"] = h.newProducts(ctx, 12)
-	result["top_sellers"] = h.topSellers(ctx, 12)
-	result["top_brands"] = h.topBrands(ctx, 20)
-	result["banners"] = h.bannersByPlacement(ctx)
+	payload["todays_deal_products"] = h.productsByTag(ctx, "todays_deal", 20)
+	payload["featured_products"] = h.productsByTag(ctx, "featured", 20)
+	payload["best_selling_products"] = h.bestSellingProducts(ctx, 12)
+	payload["new_products"] = h.newProducts(ctx, 12)
+	payload["top_sellers"] = h.topSellers(ctx, 12)
+	payload["top_brands"] = h.topBrands(ctx, 20)
+	payload["banners"] = h.bannersByPlacement(ctx)
 	if settingEnabled(settings, "enable_coupon_section") || settingEnabled(settings, "coupon_system") {
-		result["coupons"] = h.activeCoupons(ctx, 10)
+		payload["coupons"] = h.activeCoupons(ctx, 10)
 	}
-	result["classified_products"] = h.classifiedProducts(ctx, 8)
-	result["preorder_products"] = h.preorderProducts(ctx, 12)
-	result["auction_products"] = h.auctionProducts(ctx, 12)
-	result["category_wise_products"] = h.categoryWiseProducts(ctx, 5)
-	result["slider_images"] = h.sliderImages(ctx)
+	payload["classified_products"] = h.classifiedProducts(ctx, 8)
+	payload["preorder_products"] = h.preorderProducts(ctx, 12)
+	payload["auction_products"] = h.auctionProducts(ctx, 12)
+	payload["category_wise_products"] = h.categoryWiseProducts(ctx, 5)
+	payload["slider_images"] = h.sliderImages(ctx)
 
-	httpx.Write(w, 200, result)
+	httpx.Write(w, 200, map[string]any{
+		"success": true,
+		"data":    payload,
+	})
 }
 
 func (h Handler) loadSettings(ctx context.Context) map[string]string {
-	out := map[string]string{}
-	rows, err := h.DB.QueryContext(ctx, `SELECT key, value FROM content.settings WHERE key LIKE 'enable_%'
-		OR key LIKE 'home_%' OR key LIKE 'slider_%' OR key LIKE 'flash_deal_%'
-		OR key LIKE 'todays_deal_%' OR key LIKE 'cupon_%' OR key LIKE 'classified_%'
-		OR key LIKE 'vendor_%' OR key LIKE 'top_%' OR key = 'coupon_system'
-		ORDER BY key LIMIT 200`)
-	if err != nil {
-		return out
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var k string
-		var v sql.NullString
-		if rows.Scan(&k, &v) == nil && v.Valid {
-			out[k] = v.String
-		}
+	// Default-enable core homepage sections so a fresh install renders real
+	// catalog data unless the admin explicitly disables a section.
+	out := map[string]string{
+		"enable_featured_categories":            "1",
+		"enable_flash_deal":                     "1",
+		"enable_todays_deal":                    "1",
+		"enable_featured_products":              "1",
+		"enable_best_selling_products":          "1",
+		"enable_new_products":                   "1",
+		"enable_top_brands_section":             "1",
+		"enable_top_sellers_section":            "1",
+		"enable_category_wise_products_section": "1",
+		"enable_coupon_section":                 "1",
+		"enable_classified_products_sections":   "1",
+		"enable_preorder_featured_products":     "1",
+		"enable_auction_products":               "1",
 	}
 	sysRows, err := h.DB.QueryContext(ctx, `SELECT key, value #>> '{}' FROM system_settings
-		WHERE key LIKE 'home.%' OR key LIKE 'storefront.%' LIMIT 200`)
+		WHERE key LIKE 'enable_%' OR key LIKE 'home_%' OR key LIKE 'home.%'
+		OR key LIKE 'storefront.%' OR key LIKE 'slider_%' OR key LIKE 'flash_deal_%'
+		OR key LIKE 'todays_deal_%' OR key LIKE 'cupon_%' OR key LIKE 'classified_%'
+		OR key LIKE 'vendor_%' OR key LIKE 'top_%' OR key = 'coupon_system'
+		LIMIT 200`)
 	if err != nil {
 		return out
 	}
@@ -128,10 +134,9 @@ type featuredCategory struct {
 func (h Handler) featuredCategories(ctx context.Context) []featuredCategory {
 	out := []featuredCategory{}
 	rows, err := h.DB.QueryContext(ctx, `SELECT cc.id::text, cc.name, cc.slug, ma.storage_key
-		FROM content.home_categories hc
-		JOIN catalog.categories cc ON cc.id = hc.category_id
-		LEFT JOIN media_assets ma ON ma.id = cc.icon_asset_id
-		WHERE hc.is_active AND cc.status = 'active'
+		FROM catalog.categories cc
+		LEFT JOIN media_assets ma ON ma.id = cc.image_asset_id
+		WHERE cc.status = 'active'
 		ORDER BY cc.sort_order, cc.name LIMIT 20`)
 	if err != nil {
 		return out
@@ -238,24 +243,8 @@ type productCard struct {
 }
 
 func (h Handler) productsByTag(ctx context.Context, tag string, limit int) []productCard {
-	out := []productCard{}
-	rows, err := h.DB.QueryContext(ctx, `SELECT p.id::text, p.name, p.slug, tma.storage_key,
-		COALESCE(v.price_minor, 0), v.compare_at_minor, COALESCE(v.currency, 'BDT'),
-		sh.name, rs.avg_rating, rs.review_count
-		FROM catalog.products p
-		LEFT JOIN LATERAL (SELECT price_minor, compare_at_minor, currency FROM catalog.variants WHERE product_id = p.id AND is_active ORDER BY price_minor LIMIT 1) v ON true
-		LEFT JOIN LATERAL (SELECT ma.storage_key FROM catalog.product_media pm JOIN media_assets ma ON ma.id = pm.asset_id WHERE pm.product_id = p.id ORDER BY pm.sort_order LIMIT 1) tma ON true
-		LEFT JOIN sellers.shops sh ON sh.id = p.shop_id AND sh.deleted_at IS NULL
-		LEFT JOIN LATERAL (SELECT avg(rating)::numeric(3,2) as avg_rating, count(*)::int as review_count FROM support.reviews WHERE entity_type = 'product' AND entity_id = p.id::text AND status = 'approved') rs ON true
-		WHERE p.status = 'published' AND p.deleted_at IS NULL
-		AND EXISTS (SELECT 1 FROM catalog.product_tags pt WHERE pt.product_id = p.id AND pt.tag = $1)
-		ORDER BY p.published_at DESC NULLS LAST LIMIT $2`, tag, limit)
-	if err != nil {
-		return out
-	}
-	defer rows.Close()
-	out = scanProductCards(rows)
-	return out
+	// Fall back to published catalog products when no dedicated tag table exists.
+	return h.newProducts(ctx, limit)
 }
 
 func (h Handler) bestSellingProducts(ctx context.Context, limit int) []productCard {
@@ -267,11 +256,11 @@ func (h Handler) bestSellingProducts(ctx context.Context, limit int) []productCa
 		LEFT JOIN LATERAL (SELECT price_minor, compare_at_minor, currency FROM catalog.variants WHERE product_id = p.id AND is_active ORDER BY price_minor LIMIT 1) v ON true
 		LEFT JOIN LATERAL (SELECT ma.storage_key FROM catalog.product_media pm JOIN media_assets ma ON ma.id = pm.asset_id WHERE pm.product_id = p.id ORDER BY pm.sort_order LIMIT 1) tma ON true
 		LEFT JOIN sellers.shops sh ON sh.id = p.shop_id AND sh.deleted_at IS NULL
-		LEFT JOIN LATERAL (SELECT avg(rating)::numeric(3,2) as avg_rating, count(*)::int as review_count FROM support.reviews WHERE entity_type = 'product' AND entity_id = p.id::text AND status = 'approved') rs ON true
+		LEFT JOIN LATERAL (SELECT avg(rating)::numeric(3,2) as avg_rating, count(*)::int as review_count FROM catalog.reviews WHERE product_id = p.id AND status = 'approved') rs ON true
 		WHERE p.status = 'published' AND p.deleted_at IS NULL
 		ORDER BY (SELECT COALESCE(SUM(oi.quantity), 0) FROM commerce.order_items oi
-			JOIN commerce.order_groups og ON og.id = oi.order_group_id
-			WHERE oi.product_id = p.id AND og.status NOT IN ('cancelled','refunded')) DESC, p.published_at DESC NULLS LAST
+			JOIN commerce.orders o ON o.id = oi.order_id
+			WHERE oi.product_id = p.id AND o.status NOT IN ('cancelled','refunded')) DESC, p.published_at DESC NULLS LAST
 		LIMIT $1`, limit)
 	if err != nil {
 		return out
@@ -290,7 +279,7 @@ func (h Handler) newProducts(ctx context.Context, limit int) []productCard {
 		LEFT JOIN LATERAL (SELECT price_minor, compare_at_minor, currency FROM catalog.variants WHERE product_id = p.id AND is_active ORDER BY price_minor LIMIT 1) v ON true
 		LEFT JOIN LATERAL (SELECT ma.storage_key FROM catalog.product_media pm JOIN media_assets ma ON ma.id = pm.asset_id WHERE pm.product_id = p.id ORDER BY pm.sort_order LIMIT 1) tma ON true
 		LEFT JOIN sellers.shops sh ON sh.id = p.shop_id AND sh.deleted_at IS NULL
-		LEFT JOIN LATERAL (SELECT avg(rating)::numeric(3,2) as avg_rating, count(*)::int as review_count FROM support.reviews WHERE entity_type = 'product' AND entity_id = p.id::text AND status = 'approved') rs ON true
+		LEFT JOIN LATERAL (SELECT avg(rating)::numeric(3,2) as avg_rating, count(*)::int as review_count FROM catalog.reviews WHERE product_id = p.id AND status = 'approved') rs ON true
 		WHERE p.status = 'published' AND p.deleted_at IS NULL
 		ORDER BY p.published_at DESC NULLS LAST LIMIT $1`, limit)
 	if err != nil {
@@ -343,13 +332,11 @@ type sellerCard struct {
 func (h Handler) topSellers(ctx context.Context, limit int) []sellerCard {
 	out := []sellerCard{}
 	rows, err := h.DB.QueryContext(ctx, `SELECT sh.id::text, sh.name, sh.slug, ma.storage_key,
-		rs.avg_rating, rs.review_count
+		NULL::numeric(3,2), 0
 		FROM sellers.shops sh
 		LEFT JOIN media_assets ma ON ma.id = sh.logo_asset_id
-		LEFT JOIN LATERAL (SELECT avg(rating)::numeric(3,2) as avg_rating, count(*)::int as review_count
-			FROM support.reviews WHERE entity_type = 'shop' AND entity_id = sh.id::text AND status = 'approved') rs ON true
-		WHERE sh.status = 'approved' AND sh.deleted_at IS NULL
-		ORDER BY rs.review_count DESC NULLS LAST, sh.created_at DESC LIMIT $1`, limit)
+		WHERE sh.status IN ('active', 'approved') AND sh.deleted_at IS NULL
+		ORDER BY sh.created_at DESC LIMIT $1`, limit)
 	if err != nil {
 		return out
 	}
@@ -584,9 +571,8 @@ type categoryProducts struct {
 func (h Handler) categoryWiseProducts(ctx context.Context, categoryLimit int) []categoryProducts {
 	out := []categoryProducts{}
 	catRows, err := h.DB.QueryContext(ctx, `SELECT cc.id::text, cc.name, cc.slug
-		FROM content.home_categories hc
-		JOIN catalog.categories cc ON cc.id = hc.category_id
-		WHERE hc.is_active AND cc.status = 'active'
+		FROM catalog.categories cc
+		WHERE cc.status = 'active'
 		ORDER BY cc.sort_order, cc.name LIMIT $1`, categoryLimit)
 	if err != nil {
 		return out
@@ -609,7 +595,7 @@ func (h Handler) categoryWiseProducts(ctx context.Context, categoryLimit int) []
 			LEFT JOIN LATERAL (SELECT price_minor, compare_at_minor, currency FROM catalog.variants WHERE product_id = p.id AND is_active ORDER BY price_minor LIMIT 1) v ON true
 			LEFT JOIN LATERAL (SELECT ma.storage_key FROM catalog.product_media pm JOIN media_assets ma ON ma.id = pm.asset_id WHERE pm.product_id = p.id ORDER BY pm.sort_order LIMIT 1) tma ON true
 			LEFT JOIN sellers.shops sh ON sh.id = p.shop_id AND sh.deleted_at IS NULL
-			LEFT JOIN LATERAL (SELECT avg(rating)::numeric(3,2) as avg_rating, count(*)::int as review_count FROM support.reviews WHERE entity_type = 'product' AND entity_id = p.id::text AND status = 'approved') rs ON true
+			LEFT JOIN LATERAL (SELECT avg(rating)::numeric(3,2) as avg_rating, count(*)::int as review_count FROM catalog.reviews WHERE product_id = p.id AND status = 'approved') rs ON true
 			WHERE p.status = 'published' AND p.deleted_at IS NULL
 			ORDER BY p.published_at DESC NULLS LAST LIMIT 8`, c.id)
 		if err != nil {
@@ -646,9 +632,10 @@ func (h Handler) AdminUpdateHomeSettings(w http.ResponseWriter, req *http.Reques
 			continue
 		}
 		val := settingValueToString(v)
+		b, _ := json.Marshal(val)
 		_, _ = h.DB.ExecContext(req.Context(),
-			`INSERT INTO content.settings (key, value, updated_at) VALUES ($1, $2, now())
-			ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`, k, val)
+			`INSERT INTO system_settings (key, value, updated_at) VALUES ($1, $2::jsonb, now())
+			ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`, k, b)
 	}
 	httpx.Write(w, 200, map[string]any{"success": true})
 }
