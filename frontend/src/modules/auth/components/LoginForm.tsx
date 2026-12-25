@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { apiFetch } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
 import type { UserRole } from "@/lib/auth";
 
 interface DemoCredential {
@@ -50,6 +50,7 @@ export function LoginForm({
   otherPanelLinks = [],
 }: LoginFormProps) {
   const router = useRouter();
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -61,15 +62,8 @@ export function LoginForm({
     setBusy(true);
     setError(null);
     try {
-      const res = await apiFetch<{ user?: { roles?: string[] }; roles?: string[] }>(
-        "/auth/login",
-        {
-          method: "POST",
-          body: JSON.stringify({ email: email.trim(), password }),
-        },
-      );
-      const roles = res.data?.user?.roles ?? res.data?.roles ?? [];
-      const hasRole = roles.some((r) => requiredRoles.includes(r as UserRole));
+      const user = await login(email.trim(), password);
+      const hasRole = user.roles.some((r) => requiredRoles.includes(r as UserRole));
       if (!hasRole) {
         setError(`This account does not have ${requiredRoles[0]} access.`);
         return;

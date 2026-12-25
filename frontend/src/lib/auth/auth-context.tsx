@@ -38,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const res = await apiFetch<AuthUser>("/auth/me");
     setUser(res.data);
+    return res.data;
   }, []);
 
   const logout = useCallback(async () => {
